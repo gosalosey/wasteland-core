@@ -126,7 +126,13 @@ try {
 $latest = $commits[0].sha
 if ($installed -eq $latest) {
     Say "You already have the newest version ($($latest.Substring(0,7)))." Green
-    if (-not (Ask 'Reinstall it anyway?')) { exit 0 }
+    if (-not (Ask 'Reinstall it anyway?')) {
+        # still offer the maps if one is missing (they come after the install)
+        $mapsIn = (Test-Path -LiteralPath (Join-Path $ServerPath 'resources\[map]\[the_apocalypse_project]\WASTELAND_MAP_VERSION.txt')) -and
+            (Test-Path -LiteralPath (Join-Path $ServerPath 'resources\[map]\wasteland_satmap\WASTELAND_SATMAP_VERSION.txt'))
+        if ($mapsIn) { exit 0 }
+        Say 'A map is not installed yet: continuing so it can be installed (your settings are kept).' Yellow
+    }
 } else {
     Say ''
     Say 'New in this update:' Cyan

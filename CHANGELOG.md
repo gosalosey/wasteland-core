@@ -1,5 +1,9 @@
 # Changelog
 
+## Updater: maps when already up to date
+
+- Answering no to "Reinstall it anyway?" no longer skips installing a missing map (apocalypse map or satellite map).
+
 ## Satellite map
 
 - The updater offers a detailed satellite pause map and minimap (oulsen_satmap by Oulsen, MIT; about 150 MB download). Installs as `resources/[map]/wasteland_satmap` and adds `ensure wasteland_satmap`. Credits in docs/map.md.
