@@ -31,3 +31,10 @@ Desert), 2ManyYears (2 Many Years: Bridge and The Lost), Den Edwin (Last Of Us
 Map 1 and 2), Calplusprime India (Post Apocalyptic Map), MarkVince
 (LS-Canal Apocalypse Map), and the other authors listed in the project's
 README.
+
+## Satellite pause map and minimap
+
+The detailed satellite map (with postal numbers and street names) is
+oulsen_satmap by Oulsen, MIT License (Copyright (c) 2021 Oulsen):
+https://github.com/Oulsen/oulsen_satmap. The updater installs only its map
+images as `resources/[map]/wasteland_satmap`, with its LICENSE file.

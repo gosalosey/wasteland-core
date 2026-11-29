@@ -1,5 +1,9 @@
 # Changelog
 
+## Satellite map
+
+- The updater offers a detailed satellite pause map and minimap (oulsen_satmap by Oulsen, MIT; about 150 MB download). Installs as `resources/[map]/wasteland_satmap` and adds `ensure wasteland_satmap`. Credits in docs/map.md.
+
 ## HUD hides on the pause map
 
 - The survival HUD (body, rings, name and cash) no longer covers the pause map; it comes back when the map closes.

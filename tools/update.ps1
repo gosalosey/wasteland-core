@@ -22,6 +22,7 @@
 #     (and offers to add missing ones),
 #   * installs / updates the map (The Apocalypse Project, about 1.1 GB, from its own
 #     GitHub) into resources\[map] and adds its ensure lines to server.cfg,
+#   * installs the satellite pause map / minimap (Oulsen satmap, MIT, about 150 MB),
 #   * updates itself.
 #
 # Options: -ServerPath <folder with server.cfg>   (default: this script's folder)
@@ -369,6 +370,54 @@ if ((Test-Path -LiteralPath $mapPath) -and -not ($cfg | Where-Object { $_ -match
         $block = @('', '## Map: The Apocalypse Project (bs19.org/map) - free, credit: docs/map.md') + ($MapResources | ForEach-Object { "ensure $_" })
         Copy-Item -LiteralPath $cfgPath -Destination (Join-Path $backupDir 'server.cfg.before-map') -Force
         Set-Content -LiteralPath $cfgPath -Value (@($cfg) + $block) -Encoding UTF8
+        Say 'server.cfg updated.' Green
+    }
+}
+
+# --- the satellite pause map / minimap (Oulsen satmap, MIT) ---------------------------
+# Only its map images (stream folder) and LICENSE are installed; its script is
+# left out (it forced the minimap zoom every frame). Credits: docs/map.md.
+$SatRepo = 'Oulsen/oulsen_satmap'
+$SatCommit = 'e09e2ca9102f1309ee27e9c100cf252d70fd6fa5'
+$satPath = Join-Path $ServerPath 'resources\[map]\wasteland_satmap'
+$satVersionFile = Join-Path $satPath 'WASTELAND_SATMAP_VERSION.txt'
+$satHave = ''
+if (Test-Path -LiteralPath $satVersionFile) { $satHave = (Get-Content -LiteralPath $satVersionFile -TotalCount 1).Trim() }
+if ($satHave -ne $SatCommit) {
+    Say ''
+    Say 'The satellite map (detailed pause map and minimap) is not installed.' Yellow
+    if (Ask 'Download and install it now? (about 150 MB download, 64 MB installed)') {
+        $szip = Join-Path $tmp 'satmap.zip'
+        Say 'Downloading the satellite map...'
+        Invoke-WebRequest -Uri "https://codeload.github.com/$SatRepo/zip/$SatCommit" -OutFile $szip -UseBasicParsing
+        $sdir = Join-Path $tmp 'satmap'
+        Expand-Archive -LiteralPath $szip -DestinationPath $sdir -Force
+        $sroot = Get-ChildItem -LiteralPath $sdir -Directory | Select-Object -First 1
+        $sstream = Join-Path $sroot.FullName 'oulsen_satmap\stream'
+        if (-not (Test-Path -LiteralPath $sstream)) { throw 'The satellite map download does not contain its stream folder.' }
+        New-Item -ItemType Directory -Force -Path (Join-Path $ServerPath 'resources\[map]') | Out-Null
+        if (Test-Path -LiteralPath $satPath) { Remove-Item -LiteralPath $satPath -Recurse -Force }
+        New-Item -ItemType Directory -Force -Path $satPath | Out-Null
+        Move-Item -LiteralPath $sstream -Destination (Join-Path $satPath 'stream')
+        Copy-Item -LiteralPath (Join-Path $sroot.FullName 'LICENSE') -Destination (Join-Path $satPath 'LICENSE') -Force
+        $manifest = @(
+            "fx_version 'cerulean'",
+            "game 'gta5'",
+            "name 'wasteland_satmap'",
+            "description 'Satellite pause map and minimap by Oulsen (MIT, see LICENSE; github.com/Oulsen/oulsen_satmap). Map images only.'"
+        )
+        Set-Content -LiteralPath (Join-Path $satPath 'fxmanifest.lua') -Value $manifest -Encoding ASCII
+        Set-Content -LiteralPath $satVersionFile -Value $SatCommit -Encoding ASCII
+        Say 'Satellite map installed: resources\[map]\wasteland_satmap' Green
+    }
+}
+$cfg = Get-Content -LiteralPath $cfgPath
+if ((Test-Path -LiteralPath $satPath) -and -not ($cfg | Where-Object { $_ -match '^\s*ensure\s+wasteland_satmap' })) {
+    Say ''
+    Say 'server.cfg does not start the satellite map.' Yellow
+    if (Ask 'Add "ensure wasteland_satmap" at the end of server.cfg?') {
+        Copy-Item -LiteralPath $cfgPath -Destination (Join-Path $backupDir 'server.cfg.before-satmap') -Force
+        Set-Content -LiteralPath $cfgPath -Value (@($cfg) + @('', '## Satellite map by Oulsen (MIT) - credit: docs/map.md', 'ensure wasteland_satmap')) -Encoding UTF8
         Say 'server.cfg updated.' Green
     }
 }
