@@ -20,6 +20,8 @@
 -- safety net, a story NPC or item whose spot turns out to be inside a
 -- building, high up or without ground is moved to the nearest road edge.
 -- An NPC with `exact = true` (a spot placed by hand) is never moved.
+-- `also = { { x, y, z, heading }, ... }`: the same NPC also stands at these
+-- spots (placed by hand); talking to him at any of them counts.
 -- VERIFY IN-GAME: the places are picked from the map.
 return {
     enabled = true,
@@ -31,11 +33,12 @@ return {
         id = 'act1',
         title = 'Patient Zero',
         subtitle = 'Act I: The Lazarus File',
-        intro = 'Everyone has a theory about how it started. Hollis, the radio man at Sandy Shores, says he has more than a theory.',
+        intro = 'Everyone has a theory about how it started. Hollis, the radio man in the camps, says he has more than a theory.',
 
         npcs = {
-            hollis = { name = 'Hollis', role = 'Radio operator, Sandy Shores Camp', model = 'a_m_m_hillbilly_01',
-                coords = { x = 1855.09, y = 3688.89, z = 34.27, heading = 144.91 }, exact = true, scenario = 'WORLD_HUMAN_STAND_MOBILE',
+            hollis = { name = 'Hollis', role = 'Radio operator', model = 'a_m_m_hillbilly_01',
+                coords = { x = 1737.15, y = 3232.82, z = 41.87, heading = 346.08 },
+                also = { { x = 952.81, y = -203.67, z = 73.08, heading = 290.92 }, { x = 1999.34, y = 3051.24, z = 47.21, heading = 356.16 } }, exact = true, scenario = 'WORLD_HUMAN_STAND_MOBILE',
                 idle = 'Static, static, static. Come back when you have something.' },
             tomas = { name = 'Tomas Reyes', role = "Dr. Ward's assistant", model = 'a_m_y_genstreet_01',
                 coords = { x = 2432.5, y = 4972.2, z = 46.8, heading = 140.0 }, scenario = 'WORLD_HUMAN_BUM_SLUMPED',
@@ -50,7 +53,7 @@ return {
         steps = {
             -- 1 ---------------------------------------------------------
             { id = 'static', type = 'talk', npc = 'hollis', title = 'Static',
-                objective = 'Talk to Hollis, the radio operator at Sandy Shores Camp.',
+                objective = 'Talk to Hollis, the radio operator (Airfield, Yellow Jack or Mirror Park Camp).',
                 dialogue = {
                     lines = {
                         { who = 'hollis', text = 'You hear that? No? Nobody hears it but me. Every night at 3:12, the same burst. Numbers, then a voice.' },
@@ -221,8 +224,9 @@ return {
         -- All places are open ground next to roads: no climbing, no buildings.
 
         npcs = {
-            hollis = { name = 'Hollis', role = 'Radio operator, Sandy Shores Camp', model = 'a_m_m_hillbilly_01',
-                coords = { x = 1855.09, y = 3688.89, z = 34.27, heading = 144.91 }, exact = true, scenario = 'WORLD_HUMAN_STAND_MOBILE',
+            hollis = { name = 'Hollis', role = 'Radio operator', model = 'a_m_m_hillbilly_01',
+                coords = { x = 1737.15, y = 3232.82, z = 41.87, heading = 346.08 },
+                also = { { x = 952.81, y = -203.67, z = 73.08, heading = 290.92 }, { x = 1999.34, y = 3051.24, z = 47.21, heading = 356.16 } }, exact = true, scenario = 'WORLD_HUMAN_STAND_MOBILE',
                 idle = 'Keep your head down out there. And your radio off.' },
             rook = { name = 'Rook', role = 'A deserter, Fort Zancudo', model = 's_m_y_marine_01',
                 coords = { x = -1582.0, y = 2786.0, z = 17.0, heading = 230.0 }, scenario = 'WORLD_HUMAN_SMOKING',
@@ -233,7 +237,7 @@ return {
         steps = {
             -- 1 ---------------------------------------------------------
             { id = 'convoy', type = 'talk', npc = 'hollis', title = 'Headlights',
-                objective = 'Talk to Hollis at Sandy Shores Camp.',
+                objective = 'Talk to Hollis (Airfield, Yellow Jack or Mirror Park Camp).',
                 dialogue = {
                     lines = {
                         { who = 'hollis', text = 'Our medic is gone. Took the serum notes with her. Last anyone saw, she was riding in a black truck with company plates.', ifFlag = 'shared' },
@@ -323,7 +327,7 @@ return {
 
             -- 9 ---------------------------------------------------------
             { id = 'warning', type = 'talk', npc = 'hollis', title = 'Sandy Shores',
-                objective = 'Get back to Hollis. Sandy Shores needs to know.',
+                objective = 'Get back to Hollis at any camp. The camps need to know.',
                 dialogue = {
                     lines = {
                         { who = 'hollis', text = 'Signal\'s dead. I heard it go. You did that?' },

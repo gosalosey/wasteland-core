@@ -1,5 +1,10 @@
 # Changelog
 
+## Hollis at all three camps
+
+- Hollis (story) stands at Airfield Camp, Mirror Park Camp and Yellow Jack Camp; talking to him at any of them counts. Objectives say so.
+- Story NPCs can stand at several spots: `also = { { x, y, z, heading }, ... }` in story.lua.
+
 ## New camps for the Apocalypse Project map
 
 - The safe zones (camps) are now Airfield Camp (Sandy Shores airfield), Yellow Jack Camp (Route 68) and Mirror Park Camp, 70 m each. The old Sandy Shores, Paleto Bay, Chiliad Mountain and Legion Square camps are gone.

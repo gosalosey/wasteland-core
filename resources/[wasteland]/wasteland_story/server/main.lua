@@ -103,6 +103,10 @@ local function view(cid)
     for id, n in pairs(a.npcs) do
         if step and Rules.npcVisible(n, st) and not (id == 'tomas' and flags.ruthless) then
             out.npcs[#out.npcs + 1] = { id = id, name = n.name, model = n.model, coords = n.coords, scenario = n.scenario, exact = n.exact == true }
+            -- `also`: the same NPC stands at more spots (talk to him at any of them)
+            for i, c in ipairs(n.also or {}) do
+                out.npcs[#out.npcs + 1] = { id = id .. '_at' .. (i + 1), name = n.name, model = n.model, coords = c, scenario = n.scenario, exact = true }
+            end
         end
     end
     if step then
@@ -192,8 +196,14 @@ local function talk(src, npcId, at)
     if not cid or not data[cid] then return end
     local a, st = cur(cid)
     local n = a.npcs[npcId]
+    local spot = n and n.coords
+    -- another spot of an NPC that stands in several places (`also`): "hollis_at2"
+    local base, k = npcId:match('^(.-)_at(%d+)$')
+    if not n and base and a.npcs[base] and a.npcs[base].also and a.npcs[base].also[tonumber(k) - 1] then
+        n, spot, npcId = a.npcs[base], a.npcs[base].also[tonumber(k) - 1], base
+    end
     if not n then return end
-    local where = placed(n.coords, at)
+    local where = placed(spot, at)
     if not near(src, where, REACH) then return end
     lastTalk[cid] = { npc = npcId, at = where }
     local step = Rules.current(a, st)

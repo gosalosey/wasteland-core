@@ -42,8 +42,9 @@ describe('story: Patient Zero, act I', function()
         at(1700.0, 3600.0, 34.3)
         ev('talk', 'hollis')
         expect(last('wasteland:story:client:dialogue')).toBe(nil)
-        at(1855.5, 3688.0, 34.3)
-        ev('talk', 'hollis')
+        -- Hollis also stands at Yellow Jack Camp (`also`): talking to him there counts
+        at(1999.5, 3051.5, 47.2)
+        ev('talk', 'hollis_at3')
         local d = last('wasteland:story:client:dialogue').args[1]
         expect(d.npc).toBe('Hollis'); expect(#d.lines).toBe(3); expect(d.choices[1].id).toBe('go')
         ev('choose', 'go')
@@ -64,7 +65,8 @@ describe('story: Patient Zero, act I', function()
     end)
 
     it('a choice that needs an item takes it', function()
-        at(1855.5, 3688.0, 34.3)
+        at(1737.5, 3233.0, 41.9)
+        ev('talk', 'hollis')
         ev('choose', 'give')
         expect(count('story_courier_case')).toBe(0)
         expect(step()).toBe('clinic_nest')
@@ -114,7 +116,7 @@ describe('story: Patient Zero, act I', function()
     end)
 
     it('the ending: sharing the vial gives the serum and ends the act', function()
-        at(1855.5, 3688.0, 34.3)
+        at(1737.5, 3233.0, 41.9)
         ev('talk', 'hollis')
         local lines = last('wasteland:story:client:dialogue').args[1].lines
         local joined = ''
@@ -135,7 +137,7 @@ describe('story: Patient Zero, act I', function()
     end)
 
     it('Act II reacts to Act I (shared the vial), and plays through to its ending', function()
-        at(1855.5, 3688.0, 34.3)
+        at(1737.5, 3233.0, 41.9)
         ev('talk', 'hollis')
         local text = ''
         for _, l in ipairs(last('wasteland:story:client:dialogue').args[1].lines) do text = text .. l.text end
@@ -157,7 +159,7 @@ describe('story: Patient Zero, act I', function()
         at(3426.0, 5174.0, 7.4); server:advance(122000)
         expect(step()).toBe('crane_log')
         at(3420.0, 5168.0, 7.4); ev('read', 'crane_log')
-        at(1855.5, 3688.0, 34.3)
+        at(1737.5, 3233.0, 41.9)
         ev('talk', 'hollis')
         text = ''
         for _, l in ipairs(last('wasteland:story:client:dialogue').args[1].lines) do text = text .. l.text end
