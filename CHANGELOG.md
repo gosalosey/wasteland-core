@@ -1,5 +1,9 @@
 # Changelog
 
+## Beds: head at the head end
+
+- Resting players lay the wrong way round on the new bed model. `bed.lie.turn` 270 -> 90 in `basebuilding.lua`.
+
 ## Admin: /wipebase
 
 - `/wipebase [radius]` (admins, default 30 m, max 500): deletes every built piece, storage box (with its contents) and tool cupboard around you. Shows the count first; `/wipebase confirm` within 30 s does it. Logged.
