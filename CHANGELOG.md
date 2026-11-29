@@ -1,5 +1,9 @@
 # Changelog
 
+## HUD: body figure a little shorter
+
+- The body silhouette starts lower (same feet), so its head no longer runs into the noise ring's "QUIET" label.
+
 ## Mr. Crane at all three camps
 
 - Mr. Crane (story, Act I "The choice") stands beside Hollis at Airfield, Yellow Jack and Mirror Park Camp. The step now says "Go back to Hollis at any camp".
