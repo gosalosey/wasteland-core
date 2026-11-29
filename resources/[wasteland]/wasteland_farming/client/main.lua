@@ -10,6 +10,9 @@ local spawned = {}      -- id -> { obj, plants = { [slot] = entity }, targets, s
 local placing = false
 local catchers = {}     -- id -> info
 local catcherSpawned = {} -- id -> { obj, targets }
+local traps = {}        -- id -> info (fish traps)
+local trapSpawned = {}  -- id -> { obj, targets }
+local trapBlips = {}    -- id -> blip (your own traps)
 
 local function uiRunning() return GetResourceState('wasteland_ui') == 'started' end
 
@@ -183,6 +186,78 @@ RegisterNetEvent('wasteland:farming:client:catcherRemove', function(id)
     catcherDespawn(id)
 end)
 
+-- Fish traps ------------------------------------------------------------------
+
+local function trapDespawn(id)
+    local e = trapSpawned[id]
+    if not e then return end
+    if e.targets and GetResourceState('wasteland_target') == 'started' then
+        for _, t in ipairs(e.targets) do pcall(function() exports.wasteland_target:Remove(t) end) end
+    end
+    if DoesEntityExist(e.obj) then DeleteEntity(e.obj) end
+    trapSpawned[id] = nil
+end
+
+local function trapSpawn(t)
+    local hash = cfg.trap and loadModel(cfg.trap.model)
+    if not hash then return end
+    local obj = CreateObjectNoOffset(hash, t.coords.x, t.coords.y, t.coords.z, false, false, false)
+    SetEntityHeading(obj, t.heading)
+    FreezeEntityPosition(obj, true)
+    SetModelAsNoLongerNeeded(hash)
+    local e = { obj = obj }
+    if GetResourceState('wasteland_target') == 'started' then
+        e.targets = { exports.wasteland_target:AddEntity(obj, {
+            { label = 'Take the fish', icon = '🐟', distance = 4.0, onSelect = function() TriggerServerEvent('wasteland:farming:server:trapCollect', t.id) end },
+            { label = 'Check the trap', icon = '◔', distance = 4.0, onSelect = function() TriggerServerEvent('wasteland:farming:server:trapCheck', t.id) end },
+            { label = 'Pick up', icon = '✕', distance = 4.0, onSelect = function() TriggerServerEvent('wasteland:farming:server:trapPickup', t.id) end },
+        }) }
+    end
+    trapSpawned[t.id] = e
+end
+
+-- Your own traps on the map (so you can find them again).
+local function trapBlip(t)
+    local mine = t.owner ~= nil and t.owner == LocalPlayer.state.wlCharacterId
+    local b = trapBlips[t.id]
+    if not mine then
+        if b then RemoveBlip(b); trapBlips[t.id] = nil end
+        return
+    end
+    if not b then
+        b = AddBlipForCoord(t.coords.x + 0.0, t.coords.y + 0.0, t.coords.z + 0.0)
+        SetBlipSprite(b, 68)
+        SetBlipColour(b, 3)
+        SetBlipScale(b, 0.75)
+        SetBlipAsShortRange(b, false)
+        trapBlips[t.id] = b
+    end
+    BeginTextCommandSetBlipName('STRING')
+    AddTextComponentSubstringPlayerName(('Fish trap (%d/%d)'):format(t.fish or 0, cfg and cfg.trap and cfg.trap.capacity or 10))
+    EndTextCommandSetBlipName(b)
+end
+
+local function trapUnblip(id)
+    if trapBlips[id] then RemoveBlip(trapBlips[id]); trapBlips[id] = nil end
+end
+
+RegisterNetEvent('wasteland:farming:client:traps', function(list)
+    for id in pairs(trapSpawned) do trapDespawn(id) end
+    for id in pairs(trapBlips) do trapUnblip(id) end
+    traps = {}
+    for _, t in ipairs(type(list) == 'table' and list or {}) do traps[t.id] = t; trapBlip(t) end
+end)
+RegisterNetEvent('wasteland:farming:client:trap', function(t)
+    if type(t) ~= 'table' or not t.id then return end
+    traps[t.id] = t
+    trapBlip(t)
+end)
+RegisterNetEvent('wasteland:farming:client:trapRemove', function(id)
+    traps[id] = nil
+    trapDespawn(id)
+    trapUnblip(id)
+end)
+
 -- Show the plots near the player.
 Citizen.CreateThread(function()
     Wait(2500)
@@ -201,6 +276,11 @@ Citizen.CreateThread(function()
                 if d <= r and not catcherSpawned[id] then catcherSpawn(c)
                 elseif d > r + 20.0 and catcherSpawned[id] then catcherDespawn(id) end
             end
+            for id, t in pairs(traps) do
+                local d = #(me - vector3(t.coords.x, t.coords.y, t.coords.z))
+                if d <= r and not trapSpawned[id] then trapSpawn(t)
+                elseif d > r + 20.0 and trapSpawned[id] then trapDespawn(id) end
+            end
         end
         Wait(1000)
     end
@@ -210,6 +290,8 @@ AddEventHandler('onResourceStop', function(res)
     if res ~= GetCurrentResourceName() then return end
     for id in pairs(spawned) do despawn(id) end
     for id in pairs(catcherSpawned) do catcherDespawn(id) end
+    for id in pairs(trapSpawned) do trapDespawn(id) end
+    for id in pairs(trapBlips) do trapUnblip(id) end
     if uiRunning() and exports.wasteland_ui:IsOpen(SCREEN) then exports.wasteland_ui:Close(SCREEN) end
 end)
 
@@ -260,7 +342,8 @@ end
 
 RegisterNetEvent('wasteland:farming:client:place', function(kindKey)
     if placing or not cfg then return end
-    local kind = kindKey == 'catcher' and cfg.catcher or cfg.plots[kindKey]
+    local water = kindKey == 'trap'
+    local kind = (kindKey == 'catcher' and cfg.catcher) or (water and cfg.trap) or cfg.plots[kindKey]
     local hash = kind and loadModel(kind.model)
     if not hash then notify('That farm plot cannot be shown right now.'); return end
     if uiRunning() and exports.wasteland_ui:IsOpen('inventory') then pcall(function() exports.wasteland_inventory:Close() end) end
@@ -283,6 +366,12 @@ RegisterNetEvent('wasteland:farming:client:place', function(kindKey)
             local ray = StartExpensiveSynchronousShapeTestLosProbe(from.x, from.y, from.z, to.x, to.y, to.z, -1, ghost, 7)
             local _, hit, pos = GetShapeTestResult(ray)
             local at = hit == 1 and pos or to
+            if water then
+                -- a fish trap goes in the water: where the look hits the surface
+                local wet, surface = TestProbeAgainstWater(from.x, from.y, from.z, to.x, to.y, to.z)
+                hit = wet and 1 or 0
+                if wet then at = vector3(surface.x, surface.y, surface.z - (cfg.trap.sinkDepth or 0.35)) end
+            end
             SetEntityCoordsNoOffset(ghost, at.x, at.y, at.z, false, false, false)
             SetEntityHeading(ghost, heading)
             BeginTextCommandDisplayHelp('STRING')
@@ -293,7 +382,7 @@ RegisterNetEvent('wasteland:farming:client:place', function(kindKey)
                     TriggerServerEvent('wasteland:farming:server:place', kindKey, at.x, at.y, at.z, heading)
                     placing = false
                 else
-                    notify('Aim at the ground (or a floor) close to you.')
+                    notify(water and 'Aim at the water close to you (a sea, lake or river).' or 'Aim at the ground (or a floor) close to you.')
                 end
             end
             if IsDisabledControlJustReleased(0, 177) or IsDisabledControlJustReleased(0, 194) or IsDisabledControlJustReleased(0, 200) or IsEntityDead(ped) then

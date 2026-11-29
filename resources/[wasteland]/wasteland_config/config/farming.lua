@@ -20,6 +20,13 @@ return {
     rainCatcher = { item = 'rain_catcher', model = 'wl_farm_raincatcher', capacityLitres = 10, litresPerMinute = 0.35,
         litresPerBottle = 0.5, maxPerPlayer = 6 },
 
+    -- Fish trap: crafted, placed in any water (sea, lake, river). Catches a
+    -- fish every minutesPerFish (real minutes) up to capacity; Left Alt >
+    -- Take the fish. Your traps are marked on your map. maxPerPlayer 0 = no limit.
+    -- model: a GTA prop for now (VERIFY IN-GAME how it sits in the water).
+    fishTrap = { item = 'fish_trap', fishItem = 'raw_fish', model = 'prop_box_wood04a', capacity = 10, minutesPerFish = 12,
+        maxPerPlayer = 0, sinkDepth = 0.35 },
+
     -- size: spots per side (1 = 1 spot, 2 = 4 spots, 3 = 9 spots);
     -- waterPerBottle: minutes of water one bottle gives the whole plot.
     plots = {

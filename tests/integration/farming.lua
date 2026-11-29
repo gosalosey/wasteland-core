@@ -7,6 +7,7 @@ local CFG = {
     ['farming.lua'] = [[return {
         tickSeconds = 6, maxWaterMinutes = 10, seedBackChance = 0,
         rainCatcher = { capacityLitres = 2, litresPerMinute = 5, litresPerBottle = 0.5 },
+        fishTrap = { capacity = 3, minutesPerFish = 0.05 },
         plots = { small = { label = 'Small farm plot', item = 'farm_plot_small', model = 'wl_farm_plot_small', size = 1, waterPerBottle = 2 },
                   medium = { label = 'Medium farm plot', item = 'farm_plot_medium', model = 'wl_farm_plot_medium', size = 2, waterPerBottle = 2 } },
         stages = { sprout = 'a', young = 'b', grown = 'c', ripe = 'd_%s' },
@@ -58,6 +59,27 @@ local function teachDatabase(server)
     end)
     db:on(SQL.catcherDelete, function(d, p)
         d.data.wl_farm_catchers[p[1]] = nil
+        return { affectedRows = 1 }
+    end)
+    db.data.wl_farm_traps = {}
+    local nextT = 0
+    db:on(SQL.trapSelect, function(d)
+        local rows = {}
+        for _, r in pairs(d.data.wl_farm_traps) do rows[#rows + 1] = r end
+        return rows
+    end)
+    db:on(SQL.trapInsert, function(d, p)
+        nextT = nextT + 1
+        d.data.wl_farm_traps[nextT] = { id = nextT, owner_id = p[1], x = p[2], y = p[3], z = p[4], heading = p[5], fish = 0 }
+        return { insertId = nextT, affectedRows = 1 }
+    end)
+    db:on(SQL.trapUpdate, function(d, p)
+        local r = d.data.wl_farm_traps[p[2]]
+        if r then r.fish = p[1] end
+        return { affectedRows = 1 }
+    end)
+    db:on(SQL.trapDelete, function(d, p)
+        d.data.wl_farm_traps[p[1]] = nil
         return { affectedRows = 1 }
     end)
 end
@@ -154,6 +176,31 @@ describe('farming', function()
         server:export('wasteland_world', 'SetWeather', 'CLEAR')
         act('catcherPickup', c.id)
         expect(I('GetItemCount', id, 'rain_catcher')).toBe(1)
+        expect(#server.scriptErrors).toBe(0)
+    end)
+
+    it('fish trap: set in water, marked for its owner, catches fish up to its capacity, taken out', function()
+        I('ClearInventory', id); server:advance(100)  -- room for the traps and the fish
+        I('AddItem', id, 'fish_trap', 2); server:advance(100)
+        act('place', 'trap', 3.0, 0.0, 29.6, 90.0)
+        local ev = last('wasteland:farming:client:trap')
+        if not ev then error('no trap: ' .. tostring(note())) end
+        local t = ev.args[1]
+        expect(t.fish).toBe(0); expect(t.owner ~= nil).toBe(true)
+        expect(I('GetItemCount', id, 'fish_trap')).toBe(1)
+        act('place', 'trap', 6.0, 0.0, 29.6, 0.0)                -- as many as you like
+        expect(I('GetItemCount', id, 'fish_trap')).toBe(0)
+        act('trapCollect', t.id)
+        expect(note()).toContain('Nothing in the trap')
+        server:advance(13000)                                     -- 2 ticks: a fish every 3 s, capped at 3
+        act('trapCheck', t.id)
+        expect(note()).toContain('full, 3 fish')
+        local fish = I('GetItemCount', id, 'raw_fish')
+        act('trapCollect', t.id)
+        expect(I('GetItemCount', id, 'raw_fish')).toBe(fish + 3)
+        act('trapPickup', t.id)
+        expect(I('GetItemCount', id, 'fish_trap')).toBe(1)
+        expect(server.db.backend.data.wl_farm_traps[t.id]).toBe(nil)
         expect(#server.scriptErrors).toBe(0)
     end)
 end)

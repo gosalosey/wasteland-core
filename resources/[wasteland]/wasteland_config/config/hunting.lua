@@ -53,6 +53,6 @@ return {
     cooking = {
         seconds = 5,            -- per piece
         maxBatch = 50,
-        recipes = { raw_meat = 'cooked_meat' },
+        recipes = { raw_meat = 'cooked_meat', raw_fish = 'cooked_fish' },
     },
 }

@@ -1,5 +1,11 @@
 # Changelog
 
+## Fish traps
+
+- New item Fish trap (crafting: 4 wood planks, 2 rags, 1 scrap metal). Use it and aim at any water (sea, lake, river) to set it. It catches a fish about every 12 minutes, up to 10, while you are away. Left Alt on it: Take the fish, Check the trap, Pick up (fish inside come with it).
+- Your own traps are marked on your map (with how many fish are in them). No limit on how many you set.
+- Raw fish (cook it on a campfire; eaten raw it can make you sick) and Cooked fish. Settings: `fishTrap` in farming.lua. The trap uses a GTA wooden crate model for now.
+
 ## Wood recipes; starter jobs; tutorial ends with a campfire
 
 - Campfire: 2 logs (was 3 scrap metal). Hatchet: 1 log + 1 scrap metal + 1 rag. Pickaxe: 1 log + 2 scrap metal + 1 rag. Logs come from log piles with no tool, so the first hatchet can always be made.

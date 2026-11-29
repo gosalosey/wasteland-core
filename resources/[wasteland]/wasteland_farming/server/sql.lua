@@ -36,6 +36,21 @@ CREATE TABLE IF NOT EXISTS wl_farm_catchers (
     KEY ix_wl_farm_catchers_owner (owner_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci]],
     },
+    {
+        version = 3,
+        name = 'create_fish_traps',
+        up = [[
+CREATE TABLE IF NOT EXISTS wl_farm_traps (
+    id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    owner_id INT UNSIGNED NOT NULL,
+    x DOUBLE NOT NULL, y DOUBLE NOT NULL, z DOUBLE NOT NULL,
+    heading DOUBLE NOT NULL DEFAULT 0,
+    fish DOUBLE NOT NULL DEFAULT 0,
+    created_unix INT UNSIGNED NOT NULL,
+    PRIMARY KEY (id),
+    KEY ix_wl_farm_traps_owner (owner_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci]],
+    },
 }
 
 WLF.SQL = {
@@ -47,4 +62,8 @@ WLF.SQL = {
     catcherInsert = 'INSERT INTO wl_farm_catchers (owner_id, x, y, z, heading, litres, created_unix) VALUES (?, ?, ?, ?, ?, 0, ?)',
     catcherUpdate = 'UPDATE wl_farm_catchers SET litres = ? WHERE id = ?',
     catcherDelete = 'DELETE FROM wl_farm_catchers WHERE id = ?',
+    trapSelect = 'SELECT id, owner_id, x, y, z, heading, fish FROM wl_farm_traps',
+    trapInsert = 'INSERT INTO wl_farm_traps (owner_id, x, y, z, heading, fish, created_unix) VALUES (?, ?, ?, ?, ?, 0, ?)',
+    trapUpdate = 'UPDATE wl_farm_traps SET fish = ? WHERE id = ?',
+    trapDelete = 'DELETE FROM wl_farm_traps WHERE id = ?',
 }

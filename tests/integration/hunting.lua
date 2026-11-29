@@ -120,7 +120,9 @@ describe('hunting', function()
         server:advance(100)
         act(a, 'openCook', fire.netId)
         local screen = last(a, 'wasteland:hunting:client:cookScreen').args[1]
-        expect(screen.items[1].item).toBe('raw_meat'); expect(screen.items[1].have).toBe(5)
+        local meat
+        for _, it in ipairs(screen.items) do if it.item == 'raw_meat' then meat = it end end
+        expect(meat ~= nil).toBe(true); expect(meat.have).toBe(5)
         act(a, 'cook', fire.netId, 'raw_meat', 3)
         server:advance(5600) -- 5 s a piece (checked every half second)
         expect(I('GetItemCount', a, 'cooked_meat')).toBe(1)

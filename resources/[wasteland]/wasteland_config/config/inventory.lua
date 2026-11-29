@@ -159,6 +159,12 @@ return {
         moonshine_watermelon = { label = 'Watermelon moonshine', image = 'moonshine_watermelon', category = 'drink', width = 1, height = 2, weight = 0.4, stack = 250,
             description = 'Summer in a jar. Heals a little, eases the infection, hides your smell from zombies. Gets you drunk.' },
         -- Farming (farming.lua): farm plots, seeds and what they grow.
+        fish_trap = { label = 'Fish trap', image = 'bucket_empty', category = 'tool', width = 2, height = 2, weight = 1.8, stack = 1,
+            description = 'A wooden cage with a funnel. Place it in any water; it catches fish while you are away (up to 10). Marked on your map.' },
+        raw_fish = { label = 'Raw fish', image = 'fish', category = 'food', width = 1, height = 1, weight = 0.3, stack = 250,
+            description = 'Cook it on a campfire. Eaten raw it can make you sick.' },
+        cooked_fish = { label = 'Cooked fish', image = 'cooked_fish', category = 'food', width = 1, height = 1, weight = 0.25, stack = 250,
+            description = 'Filling and safe to eat.' },
         rain_catcher = { label = 'Rain catcher', image = 'rain_catcher', category = 'tool', width = 2, height = 3, weight = 2.5, stack = 1,
             description = 'A drum under a tarp funnel. Place it outdoors: it fills with water while it rains.' },
         farm_plot_small = { label = 'Small farm plot', image = 'farm_plot_small', category = 'tool', width = 2, height = 2, weight = 1.5, stack = 1,

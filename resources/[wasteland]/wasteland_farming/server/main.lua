@@ -12,6 +12,8 @@ local plots = {}     -- id -> { id, owner, size, coords, heading, water, slots =
 local runToken = nil
 local catchers = {}  -- id -> { id, owner, coords, heading, litres }
 local catcherList     -- () -> list for clients (defined below)
+local traps = {}     -- id -> { id, owner, coords, heading, fish }  (fish traps)
+local trapList       -- () -> list for clients (defined below)
 
 local function inv() return exports.wasteland_inventory end
 local function players() return exports.wasteland_players end
@@ -348,6 +350,92 @@ local function catcherPickUp(src, id)
 end
 
 -------------------------------------------------------------------------------
+-- Fish traps: placed in water, catch a fish every minutesPerFish up to
+-- capacity; the owner sees theirs on the map
+-------------------------------------------------------------------------------
+
+local function trapInfo(t) return { id = t.id, owner = t.owner, coords = t.coords, heading = t.heading, fish = math.floor(t.fish + 1e-6) } end
+local function trapBroadcast(t) TriggerClientEvent('wasteland:farming:client:trap', -1, trapInfo(t)) end
+local function trapSave(t)
+    Citizen.CreateThread(function() WDB.update(SQL.trapUpdate, { t.fish, t.id }) end)
+end
+
+local function useTrapItem(src)
+    if not characterOf(src) then return false end
+    TriggerClientEvent('wasteland:farming:client:place', src, 'trap')
+    return 0 -- taken when it is placed
+end
+
+-- The client finds the water (the server cannot see it); the spot must be
+-- close to the player.
+local function placeTrap(src, x, y, z, heading)
+    local cid = characterOf(src)
+    local ft = M.config.fishTrap
+    if not cid then return end
+    local coords = { x = x, y = y, z = z }
+    if not near(src, coords, 9.0) then notice(src, 'Too far away to place that.'); return end
+    local mine = 0
+    for _, t in pairs(traps) do
+        if t.owner == cid then mine = mine + 1 end
+        if dist(t.coords, coords) < 1.5 then notice(src, 'There is already a fish trap there.'); return end
+    end
+    if ft.maxPerPlayer > 0 and mine >= ft.maxPerPlayer then notice(src, ('You have %d fish traps already (the most allowed).'):format(mine)); return end
+    if not inv():RemoveItem(src, ft.item, 1) then notice(src, 'You need a ' .. label(ft.item) .. '.'); return end
+    heading = (tonumber(heading) or 0.0) % 360.0
+    Citizen.CreateThread(function()
+        local id, err = WDB.insert(SQL.trapInsert, { cid, x, y, z, heading, os.time() })
+        if not id then give(src, ft.item, 1); notice(src, 'The fish trap could not be saved. Try again.'); M.log:warn('trap: %s', tostring(err)); return end
+        local t = { id = id, owner = cid, coords = coords, heading = heading, fish = 0 }
+        traps[id] = t
+        trapBroadcast(t)
+        notice(src, ('Fish trap set. It catches fish while you are away (up to %d). It is marked on your map.'):format(ft.capacity))
+    end)
+end
+
+local function trapFor(src, id)
+    local t = traps[id]
+    if not t or not characterOf(src) then return nil end
+    if not near(src, t.coords, 4.0) then notice(src, 'Get closer to the fish trap.'); return nil end
+    return t
+end
+
+local function trapCheck(src, id)
+    local t = trapFor(src, id)
+    if not t then return end
+    local ft = M.config.fishTrap
+    local n = math.floor(t.fish + 1e-6)
+    notice(src, n >= ft.capacity and ('Fish trap: full, %d fish.'):format(n)
+        or ('Fish trap: %d / %d fish. About one every %d minutes.'):format(n, ft.capacity, math.floor(ft.minutesPerFish + 0.5)))
+end
+
+local function trapCollect(src, id)
+    local t = trapFor(src, id)
+    if not t then return end
+    local ft = M.config.fishTrap
+    local n = math.floor(t.fish + 1e-6)
+    if n < 1 then notice(src, 'Nothing in the trap yet.'); return end
+    if not inv():AddItem(src, ft.fishItem, n) then notice(src, 'Make room in your inventory for the fish.'); return end
+    t.fish = math.max(0, t.fish - n)
+    notice(src, ('You take %d %s from the trap.'):format(n, label(ft.fishItem)))
+    TriggerEvent('wasteland:farming:fishCaught', src, n)
+    trapSave(t); trapBroadcast(t)
+end
+
+local function trapPickUp(src, id)
+    local t = trapFor(src, id)
+    if not t then return end
+    local cid = characterOf(src)
+    if not (t.owner == cid or sameGroup(cid, t.owner) or isAdmin(src)) then notice(src, 'This is not your fish trap.'); return end
+    local n = math.floor(t.fish + 1e-6)
+    if n > 0 and not inv():AddItem(src, M.config.fishTrap.fishItem, n) then notice(src, 'Make room for the fish in it first.'); return end
+    traps[id] = nil
+    Citizen.CreateThread(function() WDB.update(SQL.trapDelete, { id }) end)
+    TriggerClientEvent('wasteland:farming:client:trapRemove', -1, id)
+    give(src, M.config.fishTrap.item, 1)
+    notice(src, n > 0 and ('Fish trap picked up, with %d fish.'):format(n) or 'Fish trap picked up.')
+end
+
+-------------------------------------------------------------------------------
 -- Growing
 -------------------------------------------------------------------------------
 
@@ -361,6 +449,15 @@ local function tick()
                 c.litres = math.min(rc.capacityLitres, c.litres + rc.litresPerMinute * dt)
                 catcherSave(c); catcherBroadcast(c)
             end
+        end
+    end
+    local ft = M.config.fishTrap
+    for _, t in pairs(traps) do
+        if t.fish < ft.capacity and ft.minutesPerFish > 0 then
+            local before = math.floor(t.fish + 1e-6)
+            t.fish = math.min(ft.capacity, t.fish + dt / ft.minutesPerFish)
+            trapSave(t)
+            if math.floor(t.fish + 1e-6) ~= before then trapBroadcast(t) end
         end
     end
     for _, p in pairs(plots) do
@@ -430,6 +527,15 @@ M = Wasteland.DefineModule({
                 litresPerBottle = { type = 'number', default = 0.5, min = 0.01, max = 1000 },
                 maxPerPlayer = { type = 'integer', default = 6, min = 1, max = 1000 },
             } },
+            fishTrap = { type = 'table', default = {}, fields = {
+                item = { type = 'string', default = 'fish_trap', pattern = '^[%w_]+$' },
+                fishItem = { type = 'string', default = 'raw_fish', pattern = '^[%w_]+$' },
+                model = { type = 'string', default = 'prop_box_wood04a', pattern = '^[%w_]+$' },
+                capacity = { type = 'integer', default = 10, min = 1, max = 1000 },
+                minutesPerFish = { type = 'number', default = 12, min = 0, max = 100000, description = 'Real minutes per fish (0 = never)' },
+                maxPerPlayer = { type = 'integer', default = 0, min = 0, max = 100000, description = '0 = no limit' },
+                sinkDepth = { type = 'number', default = 0.35, min = 0, max = 5, description = 'How far below the water surface it sits (m)' },
+            } },
             crops = { type = 'map', default = {}, keys = { type = 'string', pattern = '^[%w_]+$' }, values = CROP },
         } },
     },
@@ -447,7 +553,9 @@ M = Wasteland.DefineModule({
         end
         if not known(M.config.waterItem) then return false, 'farming.lua: waterItem is not in inventory.lua items' end
         if not known(M.config.rainCatcher.item) then return false, 'farming.lua: rainCatcher.item is not in inventory.lua items' end
-        plots, catchers = {}, {}
+        if not known(M.config.fishTrap.item) then return false, 'farming.lua: fishTrap.item is not in inventory.lua items' end
+        if not known(M.config.fishTrap.fishItem) then return false, 'farming.lua: fishTrap.fishItem is not in inventory.lua items' end
+        plots, catchers, traps = {}, {}, {}
         local token = {}
         runToken = token
         Citizen.CreateThread(function()
@@ -475,6 +583,12 @@ M = Wasteland.DefineModule({
                 catchers[r.id] = { id = r.id, owner = r.owner_id, heading = r.heading + 0.0, litres = tonumber(r.litres) or 0,
                     coords = { x = r.x + 0.0, y = r.y + 0.0, z = r.z + 0.0 } }
             end
+            for _, r in ipairs(WDB.query(SQL.trapSelect, {}) or {}) do
+                traps[r.id] = { id = r.id, owner = r.owner_id, heading = r.heading + 0.0, fish = tonumber(r.fish) or 0,
+                    coords = { x = r.x + 0.0, y = r.y + 0.0, z = r.z + 0.0 } }
+            end
+            local okT, errT = inv():RegisterUsable(M.config.fishTrap.item, useTrapItem)
+            if not okT then M.log:warn('could not register %s: %s', M.config.fishTrap.item, tostring(errT)) end
             local okC, errC = inv():RegisterUsable(M.config.rainCatcher.item, useCatcherItem)
             if not okC then M.log:warn('could not register %s: %s', M.config.rainCatcher.item, tostring(errC)) end
             for key, k in pairs(M.config.plots) do
@@ -490,6 +604,7 @@ M = Wasteland.DefineModule({
                 return list
             end)())
             TriggerClientEvent('wasteland:farming:client:catchers', -1, catcherList())
+            TriggerClientEvent('wasteland:farming:client:traps', -1, trapList())
             Citizen.CreateThread(function() loop(token) end)
             M.ready()
         end)
@@ -507,7 +622,15 @@ function M.clientConfig()
     for key, k in pairs(M.config.plots) do kinds[key] = { label = k.label, model = k.model, size = k.size } end
     local rc = M.config.rainCatcher
     return { plots = kinds, stages = M.config.stages, streamDistance = M.config.streamDistance,
-        catcher = { label = label(rc.item), model = rc.model, capacity = rc.capacityLitres } }
+        catcher = { label = label(rc.item), model = rc.model, capacity = rc.capacityLitres },
+        trap = { label = label(M.config.fishTrap.item), model = M.config.fishTrap.model, capacity = M.config.fishTrap.capacity,
+            sinkDepth = M.config.fishTrap.sinkDepth } }
+end
+
+trapList = function()
+    local list = {}
+    for _, t in pairs(traps) do list[#list + 1] = trapInfo(t) end
+    return list
 end
 
 catcherList = function()
@@ -522,6 +645,7 @@ local function syncTo(src)
     for _, p in pairs(plots) do list[#list + 1] = info(p) end
     TriggerClientEvent('wasteland:farming:client:sync', src, M.clientConfig(), list)
     TriggerClientEvent('wasteland:farming:client:catchers', src, catcherList())
+    TriggerClientEvent('wasteland:farming:client:traps', src, trapList())
 end
 
 local ID = { type = 'integer', required = true, min = 1 }
@@ -534,8 +658,13 @@ M.netEvent('wasteland:farming:server:place', {
     args = { { type = 'string', required = true, pattern = '^[%w_]+$', maxLength = 24 }, COORD, COORD, COORD, { type = 'number', required = true, min = -720, max = 720 } },
     rateLimit = { burst = 3, perSecond = 1 },
 }, function(src, kind, x, y, z, h)
-    if kind == 'catcher' then placeCatcher(src, x, y, z, h) else placePlot(src, kind, x, y, z, h) end
+    if kind == 'catcher' then placeCatcher(src, x, y, z, h)
+    elseif kind == 'trap' then placeTrap(src, x, y, z, h)
+    else placePlot(src, kind, x, y, z, h) end
 end)
+M.netEvent('wasteland:farming:server:trapCheck', { args = { ID }, rateLimit = RATE }, function(src, id) trapCheck(src, id) end)
+M.netEvent('wasteland:farming:server:trapCollect', { args = { ID }, rateLimit = RATE }, function(src, id) trapCollect(src, id) end)
+M.netEvent('wasteland:farming:server:trapPickup', { args = { ID }, rateLimit = RATE }, function(src, id) trapPickUp(src, id) end)
 M.netEvent('wasteland:farming:server:catcherCheck', { args = { ID }, rateLimit = RATE }, function(src, id) catcherCheck(src, id) end)
 M.netEvent('wasteland:farming:server:catcherCollect', { args = { ID }, rateLimit = RATE }, function(src, id) catcherCollect(src, id) end)
 M.netEvent('wasteland:farming:server:catcherPickup', { args = { ID }, rateLimit = RATE }, function(src, id) catcherPickUp(src, id) end)

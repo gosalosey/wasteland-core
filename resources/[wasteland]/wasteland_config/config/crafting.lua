@@ -38,6 +38,8 @@ return {
         moonshine_still = { label = 'Moonshine still', result = { name = 'moonshine_still', count = 1 },
             ingredients = { { name = 'metal_sheet', count = 6 }, { name = 'scrap_metal', count = 10 }, { name = 'wood_planks', count = 4 } }, seconds = 12 },
         -- Farming: planter boxes and a rain catcher (farming.lua)
+        fish_trap = { label = 'Fish trap', result = { name = 'fish_trap', count = 1 },
+            ingredients = { { name = 'wood_planks', count = 4 }, { name = 'rag', count = 2 }, { name = 'scrap_metal', count = 1 } }, seconds = 6 },
         rain_catcher = { label = 'Rain catcher', result = { name = 'rain_catcher', count = 1 },
             ingredients = { { name = 'wood_planks', count = 8 }, { name = 'scrap_metal', count = 4 }, { name = 'rag', count = 3 } }, seconds = 8 },
         farm_plot_small = { label = 'Small farm plot', result = { name = 'farm_plot_small', count = 1 },
