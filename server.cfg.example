@@ -76,3 +76,23 @@ add_ace group.admin wasteland.admin allow
 
 # --- optional: use a differently named config resource ---
 # set wasteland_config_resource "my_wasteland_config"
+
+## Map: The Apocalypse Project (bs19.org/map) - free, credit: docs/map.md
+## Installed by update_wasteland.bat into resources/[map]/[the_apocalypse_project].
+ensure apocalypse-core
+ensure apocalypse-ipl
+ensure apocalypse-los-santos
+ensure apocalypse-blaine
+ensure apocalypse-buildings
+ensure apocalypse-statewide
+ensure apocalypse-infrastructure
+ensure apocalypse-interiors
+ensure apocalypse-fall-of-the-bridge
+ensure apocalypse-last-of-us
+ensure apocalypse-post-apocalyptic
+ensure apocalypse-roads
+ensure apocalypse-road-signs
+ensure apocalypse-traffic
+ensure apocalypse-gas-stations
+ensure apocalypse-story-banners
+ensure apocalypse-world-core

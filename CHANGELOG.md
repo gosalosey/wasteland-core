@@ -1,5 +1,10 @@
 # Changelog
 
+## New map: The Apocalypse Project
+
+- update_wasteland.bat now installs the free post-apocalyptic map The Apocalypse Project (bs19.org/map) into `resources/[map]/[the_apocalypse_project]`, pinned to a checked version, when it is missing or older, and adds its 17 `ensure apocalypse-*` lines to server.cfg. About 1.1 GB, downloaded from the map's own GitHub (not stored in this repository).
+- server.cfg templates start the map. Credits and terms: docs/map.md (free to use and modify, credit required, no reselling).
+
 ## Admin: /coords
 
 - `/coords [name]` (admins): shows where you stand and which way you face (chat and F8), and adds the line to `wasteland_admin/coords.txt` on the server, for placing NPCs.

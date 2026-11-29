@@ -20,6 +20,8 @@
 #   * adds settings files that are new in this version,
 #   * checks server.cfg has an "ensure" line for every Wasteland resource
 #     (and offers to add missing ones),
+#   * installs / updates the map (The Apocalypse Project, about 1.1 GB, from its own
+#     GitHub) into resources\[map] and adds its ensure lines to server.cfg,
 #   * updates itself.
 #
 # Options: -ServerPath <folder with server.cfg>   (default: this script's folder)
@@ -319,6 +321,54 @@ if ((Test-Path -LiteralPath $voicePath) -and -not ($cfg | Where-Object { $_ -mat
         else { $cfg = @($cfg) + $block }
         Copy-Item -LiteralPath $cfgPath -Destination (Join-Path $backupDir 'server.cfg.before-voice') -Force
         Set-Content -LiteralPath $cfgPath -Value $cfg -Encoding UTF8
+        Say 'server.cfg updated.' Green
+    }
+}
+
+# --- the map: The Apocalypse Project ---------------------------------------------------
+# Free post-apocalyptic map (bs19.org/map; free to use and modify, credit
+# required, no reselling). Not stored in this repository (about 1.1 GB): it is
+# downloaded from its own GitHub, at the version below, when it is missing or
+# older. Credits: docs/map.md.
+$MapRepo = 'Arcainex/The-Apocalypse-Project'
+$MapCommit = '0a32af9975361b75a2aa68455d9049013ddc39c3'
+$MapResources = @('apocalypse-core', 'apocalypse-ipl', 'apocalypse-los-santos', 'apocalypse-blaine', 'apocalypse-buildings',
+    'apocalypse-statewide', 'apocalypse-infrastructure', 'apocalypse-interiors', 'apocalypse-fall-of-the-bridge',
+    'apocalypse-last-of-us', 'apocalypse-post-apocalyptic', 'apocalypse-roads', 'apocalypse-road-signs', 'apocalypse-traffic',
+    'apocalypse-gas-stations', 'apocalypse-story-banners', 'apocalypse-world-core')
+$mapPath = Join-Path $ServerPath 'resources\[map]\[the_apocalypse_project]'
+$mapVersionFile = Join-Path $mapPath 'WASTELAND_MAP_VERSION.txt'
+$mapHave = ''
+if (Test-Path -LiteralPath $mapVersionFile) { $mapHave = (Get-Content -LiteralPath $mapVersionFile -TotalCount 1).Trim() }
+if ($mapHave -ne $MapCommit) {
+    Say ''
+    if ($mapHave -eq '') { Say 'The map (The Apocalypse Project) is not installed.' Yellow }
+    else { Say 'A newer version of the map (The Apocalypse Project) is available.' Yellow }
+    if (Ask 'Download and install it now? (about 1.1 GB)') {
+        $mzip = Join-Path $tmp 'map.zip'
+        Say 'Downloading the map (this takes a while)...'
+        Invoke-WebRequest -Uri "https://codeload.github.com/$MapRepo/zip/$MapCommit" -OutFile $mzip -UseBasicParsing
+        $mdir = Join-Path $tmp 'map'
+        Say 'Unpacking the map...'
+        Expand-Archive -LiteralPath $mzip -DestinationPath $mdir -Force
+        $mroot = Get-ChildItem -LiteralPath $mdir -Directory | Select-Object -First 1
+        $mnew = Join-Path $mroot.FullName '[the_apocalypse_project]'
+        if (-not (Test-Path -LiteralPath $mnew)) { throw 'The map download does not contain [the_apocalypse_project].' }
+        New-Item -ItemType Directory -Force -Path (Join-Path $ServerPath 'resources\[map]') | Out-Null
+        if (Test-Path -LiteralPath $mapPath) { Remove-Item -LiteralPath $mapPath -Recurse -Force }
+        Move-Item -LiteralPath $mnew -Destination $mapPath
+        Set-Content -LiteralPath $mapVersionFile -Value $MapCommit -Encoding ASCII
+        Say 'Map installed: resources\[map]\[the_apocalypse_project]' Green
+    }
+}
+$cfg = Get-Content -LiteralPath $cfgPath
+if ((Test-Path -LiteralPath $mapPath) -and -not ($cfg | Where-Object { $_ -match '^\s*ensure\s+apocalypse-core' })) {
+    Say ''
+    Say 'server.cfg does not start the map.' Yellow
+    if (Ask 'Add the map lines at the end of server.cfg?') {
+        $block = @('', '## Map: The Apocalypse Project (bs19.org/map) - free, credit: docs/map.md') + ($MapResources | ForEach-Object { "ensure $_" })
+        Copy-Item -LiteralPath $cfgPath -Destination (Join-Path $backupDir 'server.cfg.before-map') -Force
+        Set-Content -LiteralPath $cfgPath -Value (@($cfg) + $block) -Encoding UTF8
         Say 'server.cfg updated.' Green
     }
 }
