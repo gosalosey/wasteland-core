@@ -95,19 +95,19 @@ return {
 
         -- Camp-specific
         airfield_check = {
-            label = 'Check the airfield', camps = { 'sandy' }, cooldownMinutes = 120,
+            label = 'Check the airfield', camps = { 'airfield' }, cooldownMinutes = 120,
             description = 'Someone reported a plane. Go and look at the Sandy Shores airfield.',
             objectives = { { type = 'visit', coords = { x = 1730.0, y = 3300.0, z = 41.2 }, radius = 45, label = 'Sandy Shores Airfield' } },
             rewards = { cash = 70 },
         },
         sawmill_check = {
-            label = 'Check the sawmill', camps = { 'paleto' }, cooldownMinutes = 120,
+            label = 'Check the sawmill', camps = { 'yellowjack' }, cooldownMinutes = 120,
             description = 'The sawmill crew stopped answering. Find out what happened.',
             objectives = { { type = 'visit', coords = { x = -565.0, y = 5300.0, z = 73.0 }, radius = 60, label = 'the Paleto sawmill' } },
             rewards = { cash = 70 },
         },
         clear_pillbox = {
-            label = 'Clear Pillbox Hospital', camps = { 'legion' }, cooldownMinutes = 120,
+            label = 'Clear Pillbox Hospital', camps = { 'mirrorpark' }, cooldownMinutes = 120,
             description = 'We need the hospital. Kill the zombies around Pillbox.',
             objectives = {
                 { type = 'visit', coords = { x = 300.0, y = -585.0, z = 43.3 }, radius = 50, label = 'Pillbox Hospital' },

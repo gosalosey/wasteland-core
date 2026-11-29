@@ -9,8 +9,8 @@ return {
     model = 's_f_y_shop_mid',
     blip = { sprite = 73, color = 25, label = 'Tailor' },
     shops = {
-        { label = 'Paleto Bay Tailor', coords = { x = -447.98, y = 6008.49, z = 31.72, heading = 316.33 } },
-        { label = 'Sandy Shores Tailor', coords = { x = 1853.56, y = 3689.56, z = 34.27, heading = 90.33 } },
-        { label = 'Legion Square Tailor', coords = { x = 305.29, y = -590.87, z = 43.29, heading = 36.02 } },
+        { label = 'Airfield Tailor', coords = { x = 1750.11, y = 3260.48, z = 41.29, heading = 30.0 } },
+        { label = 'Yellow Jack Tailor', coords = { x = 1994.65, y = 3062.46, z = 47.04, heading = 30.0 } },
+        { label = 'Mirror Park Tailor', coords = { x = 963.47, y = -203.17, z = 73.07, heading = 30.0 } },
     },
 }

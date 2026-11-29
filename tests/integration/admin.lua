@@ -263,7 +263,7 @@ describe('admin world tools, live view, overlays and player tools', function()
         local r = act(server, admin, 'sendToCamp', { target = target })
         expect(r.ok).toBe(true)
         local tp = last(events(server, target, 'wasteland:admin:client:teleport')).args[1]
-        expect(math.floor(tp.x)).toBe(1853)
+        expect(math.floor(tp.x)).toBe(1748)
     end)
 
     it('spectates another player but not yourself', function()

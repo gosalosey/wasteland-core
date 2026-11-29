@@ -1,5 +1,10 @@
 # Changelog
 
+## New camps for the Apocalypse Project map
+
+- The safe zones (camps) are now Airfield Camp (Sandy Shores airfield), Yellow Jack Camp (Route 68) and Mirror Park Camp, 70 m each. The old Sandy Shores, Paleto Bay, Chiliad Mountain and Legion Square camps are gone.
+- Each camp has a general trader, a medic, a gunsmith and a tailor round its middle (move them with /coords). Camp jobs moved with them.
+
 ## New map: The Apocalypse Project
 
 - update_wasteland.bat now installs the free post-apocalyptic map The Apocalypse Project (bs19.org/map) into `resources/[map]/[the_apocalypse_project]`, pinned to a checked version, when it is missing or older, and adds its 17 `ensure apocalypse-*` lines to server.cfg. About 1.1 GB, downloaded from the map's own GitHub (not stored in this repository).

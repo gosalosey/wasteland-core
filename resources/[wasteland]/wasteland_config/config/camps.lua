@@ -153,39 +153,34 @@ return {
     },
 
     -- blip: GTA blip sprite and colour (2 = green).
+    -- Safe zones (no zombies) with traders. Placed for the Apocalypse Project map;
+    -- the traders stand round the middle: move them with /coords if needed.
     camps = {
         {
-            id = 'sandy', label = 'Sandy Shores Camp', coords = { x = 1853.0, y = 3686.0, z = 34.3 }, radius = 70,
+            id = 'airfield', label = 'Airfield Camp', coords = { x = 1748.36, y = 3263.51, z = 41.29 }, radius = 70,
             blip = { sprite = 40, color = 2 },
             traders = {
-                { shop = 'general', model = 's_m_m_trucker_01', coords = { x = 1857.72, y = 3687.84, z = 34.27, heading = 110.12 } },
-                { shop = 'medic', model = 's_m_m_paramedic_01', coords = { x = 1848.97, y = 3689.71, z = 34.27, heading = 211.41 } },
-                { shop = 'gunsmith', model = 's_m_y_ammucity_01', coords = { x = 1851.35, y = 3683.84, z = 34.27, heading = 296.83 } },
+                { shop = 'general', model = 's_m_m_trucker_01', coords = { x = 1751.86, y = 3263.51, z = 41.29, heading = 90.0 } },
+                { shop = 'medic', model = 's_m_m_paramedic_01', coords = { x = 1746.61, y = 3266.54, z = 41.29, heading = 210.0 } },
+                { shop = 'gunsmith', model = 's_m_y_ammucity_01', coords = { x = 1746.61, y = 3260.48, z = 41.29, heading = 330.0 } },
             },
         },
         {
-            id = 'paleto', label = 'Paleto Bay Camp', coords = { x = -447.0, y = 6012.0, z = 31.7 }, radius = 65,
+            id = 'yellowjack', label = 'Yellow Jack Camp', coords = { x = 1992.90, y = 3065.49, z = 47.04 }, radius = 70,
             blip = { sprite = 40, color = 2 },
             traders = {
-                { shop = 'general', model = 's_m_m_trucker_01', coords = { x = -444.6, y = 6013.4, z = 31.72, heading = 45.0 } },
-                { shop = 'medic', model = 's_m_m_paramedic_01', coords = { x = -449.8, y = 6016.6, z = 31.72, heading = 225.0 } },
+                { shop = 'general', model = 's_m_m_trucker_01', coords = { x = 1996.40, y = 3065.49, z = 47.04, heading = 90.0 } },
+                { shop = 'medic', model = 's_m_m_paramedic_01', coords = { x = 1991.15, y = 3068.52, z = 47.04, heading = 210.0 } },
+                { shop = 'gunsmith', model = 's_m_y_ammucity_01', coords = { x = 1991.15, y = 3062.46, z = 47.04, heading = 330.0 } },
             },
         },
         {
-            id = 'Chiliad', label = 'Chiliad Mountain Camp', coords = { x = -1128.59, y = 4924.85, z = 219.44 }, radius = 100,
+            id = 'mirrorpark', label = 'Mirror Park Camp', coords = { x = 961.72, y = -200.14, z = 73.07 }, radius = 70,
             blip = { sprite = 40, color = 2 },
             traders = {
-                { shop = 'general', model = 's_m_m_trucker_01', coords = { x = -1143.60, y = 4911.73, z = 220.97, heading = 301.05 } },
-                { shop = 'medic', model = 's_m_m_paramedic_01', coords = { x = -1113.40, y = 4904.04, z = 218.60, heading = 326.79 } },
-                { shop = 'gunsmith', model = 's_m_y_ammucity_01', coords = { x = -1111.35, y = 4937.19, z = 218.39, heading = 145.21 } },
-            },
-        },
-        {
-            id = 'legion', label = 'Legion Square Camp', coords = { x = 307.21, y = -590.56, z = 43.29 }, radius = 60,
-            blip = { sprite = 40, color = 2 },
-            traders = {
-                { shop = 'general', model = 's_m_m_trucker_01', coords = { x = 300.84, y = -588.77, z = 43.29, heading = 333.31 } },
-                { shop = 'medic', model = 's_m_m_paramedic_01', coords = { x = 304.87, y = -585.89, z = 43.29, heading = 108.23 } },
+                { shop = 'general', model = 's_m_m_trucker_01', coords = { x = 965.22, y = -200.14, z = 73.07, heading = 90.0 } },
+                { shop = 'medic', model = 's_m_m_paramedic_01', coords = { x = 959.97, y = -197.11, z = 73.07, heading = 210.0 } },
+                { shop = 'gunsmith', model = 's_m_y_ammucity_01', coords = { x = 959.97, y = -203.17, z = 73.07, heading = 330.0 } },
             },
         },
     },
