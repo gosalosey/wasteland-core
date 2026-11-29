@@ -649,3 +649,20 @@ exports('IsAdmin', function(src) return M.active and isAdmin(tonumber(src) or -1
 
 --- IsBanned(license) -> ban | nil
 exports('IsBanned', function(license) return activeBan(license) end)
+
+-- /coords: an admin's spot, added to coords.txt in this resource (send that
+-- file to whoever places the NPCs).
+M.netEvent('wasteland:admin:server:saveCoords', {
+    args = { { type = 'string', maxLength = 60 }, { type = 'table', required = true, fields = {
+        x = { type = 'number', required = true }, y = { type = 'number', required = true },
+        z = { type = 'number', required = true }, heading = { type = 'number', required = true } } } },
+    rateLimit = { burst = 5, perSecond = 1 },
+}, function(src, name, c)
+    if not isAdmin(src) then return end
+    local res = GetCurrentResourceName()
+    local old = LoadResourceFile(res, 'coords.txt') or ''
+    local label = (name and name ~= '') and (name:gsub('[\r\n|]', ' ')) or '(no name)'
+    local line = string.format('%s%s | x = %.2f, y = %.2f, z = %.2f, heading = %.1f\n', os.date('%Y-%m-%d %H:%M  '),
+        label, c.x, c.y, c.z, c.heading)
+    SaveResourceFile(res, 'coords.txt', old .. line, -1)
+end)

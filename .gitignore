@@ -14,3 +14,6 @@ resources/*/wasteland_core/VERSION.txt
 # updater GitHub token (private repo)
 tools/github_token.txt
 github_token.txt
+
+# /coords output (admin)
+resources/[[]wasteland[]]/wasteland_admin/coords.txt

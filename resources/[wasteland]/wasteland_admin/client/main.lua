@@ -387,3 +387,21 @@ RegisterNetEvent('wasteland:admin:client:announce', function(a)
         if uiRunning() then exports.wasteland_ui:Close(BANNER) end
     end)
 end)
+
+-------------------------------------------------------------------------------
+-- /coords [name]: where you stand and which way you face (admins). Shown in
+-- chat and F8, and saved by the server to wasteland_admin/coords.txt.
+-------------------------------------------------------------------------------
+
+RegisterCommand('coords', function(_, args)
+    TriggerServerEvent('wasteland:admin:server:amIAdmin')
+    Citizen.Wait(300)
+    if not amAdmin then say('You are not an admin.'); return end
+    local ped = PlayerPedId()
+    local c = GetEntityCoords(ped)
+    local name = table.concat(args, ' ')
+    local line = string.format('x = %.2f, y = %.2f, z = %.2f, heading = %.1f', c.x, c.y, c.z, GetEntityHeading(ped))
+    say((name ~= '' and (name .. ': ') or '') .. line)
+    print('[coords] ' .. (name ~= '' and (name .. ': ') or '') .. line)
+    TriggerServerEvent('wasteland:admin:server:saveCoords', name:sub(1, 60), { x = c.x, y = c.y, z = c.z, heading = GetEntityHeading(ped) })
+end, false)

@@ -1,5 +1,9 @@
 # Changelog
 
+## Admin: /coords
+
+- `/coords [name]` (admins): shows where you stand and which way you face (chat and F8), and adds the line to `wasteland_admin/coords.txt` on the server, for placing NPCs.
+
 ## Zombies walk by day, run at night
 
 - Day (06:00 - 20:59): every zombie only walks, whatever its kind (runners too), personality (sprinters) or special. Night (21:00 - 05:59): full speed as before.
