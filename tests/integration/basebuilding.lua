@@ -355,6 +355,31 @@ describe('base building', function()
         server.players[c].coords = { x = 2.0, y = 0.0, z = 30.0 }
     end)
 
+    it('/wipebase: admins wipe everything built in a radius, after confirming', function()
+        server.players[c].coords = { x = 200.0, y = 0.0, z = 30.0 }
+        server:command(c, 'wipebase 20'); server:advance(100)
+        expect(note(c)).toBe('Only admins can wipe bases.')
+        server.aces[a .. '|wasteland.admin'] = true
+        server.players[a].coords = { x = 200.0, y = 0.0, z = 30.0 }
+        local before = 0
+        for _ in pairs(server.db.backend.data.wl_bb_props) do before = before + 1 end
+        server:command(a, 'wipebase confirm'); server:advance(100)
+        expect(note(a)).toContain('Nothing to confirm')
+        server:command(a, 'wipebase 20'); server:advance(100)
+        expect(note(a)).toContain('/wipebase confirm')
+        server:command(a, 'wipebase confirm'); server:advance(300)
+        expect(note(a)).toContain('Wiped 1 pieces and 1 tool cupboards within 20 m')
+        local after, cups = 0, 0
+        for _ in pairs(server.db.backend.data.wl_bb_props) do after = after + 1 end
+        for _, r in pairs(server.db.backend.data.wl_bb_cupboards) do if r.x == 201.0 then cups = cups + 1 end end
+        expect(after).toBe(before - 1) -- pieces near spawn untouched
+        expect(cups).toBe(0)
+        expect(#server.scriptErrors).toBe(0)
+        server.aces[a .. '|wasteland.admin'] = nil
+        server.players[a].coords = { x = 0.0, y = 0.0, z = 30.0 }
+        server.players[c].coords = { x = 2.0, y = 0.0, z = 30.0 }
+    end)
+
 
     it('external wall: its barbed wire hurts only someone up at the top of it', function()
         I('AddItem', a, 'metal_sheet', 8); I('AddItem', a, 'scrap_metal', 6); server:advance(100)

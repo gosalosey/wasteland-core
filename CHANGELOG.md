@@ -1,5 +1,9 @@
 # Changelog
 
+## Admin: /wipebase
+
+- `/wipebase [radius]` (admins, default 30 m, max 500): deletes every built piece, storage box (with its contents) and tool cupboard around you. Shows the count first; `/wipebase confirm` within 30 s does it. Logged.
+
 ## Fish traps
 
 - New item Fish trap (crafting: 4 wood planks, 2 rags, 1 scrap metal). Use it and aim at any water (sea, lake, river) to set it. It catches a fish about every 12 minutes, up to 10, while you are away. Left Alt on it: Take the fish, Check the trap, Pick up (fish inside come with it).

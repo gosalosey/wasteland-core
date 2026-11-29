@@ -1321,6 +1321,58 @@ RegisterCommand('adminbuild', function(src)
     M.log:info('player %d turned admin build %s', src, adminBuild[src] and 'on' or 'off')
 end, false)
 
+-- /wipebase [radius]: admins delete every built piece, storage (and what is
+-- in it) and tool cupboard within radius m (default 30). Needs
+-- /wipebase confirm within 30 s, since it cannot be undone.
+local wipePending = {} -- source -> { r, at = coords, t }
+local function wipeArea(at, r)
+    local nProps, nCups = 0, 0
+    for id, p in pairs(props) do
+        if Rules.dist(p.coords, at) <= r then
+            if p.category == 'stash' then pcall(function() inv():DeleteStash(stashName(id)) end) end
+            props[id] = nil
+            write(SQL.deleteProp, { id }, 'admin wipe ' .. id)
+            TriggerClientEvent('wasteland:basebuilding:client:propRemoved', -1, id)
+            nProps = nProps + 1
+        end
+    end
+    for id, c in pairs(cupboards) do
+        if Rules.dist(c.coords, at) <= r then
+            pcall(function() inv():DeleteStash(supplyName(id)) end)
+            dropCupboard(c, 'wiped by an admin')
+            nCups = nCups + 1
+        end
+    end
+    return nProps, nCups
+end
+RegisterCommand('wipebase', function(src, args)
+    src = tonumber(src)
+    if not src or src <= 0 then print('/wipebase is for players in game') return end
+    local allowed = IsPlayerAceAllowed(tostring(src), 'wasteland.admin')
+    if not (allowed == true or allowed == 1) then notice(src, 'Only admins can wipe bases.'); return end
+    if not (M and M.active) then return end
+    if args[1] == 'confirm' then
+        local w = wipePending[src]
+        wipePending[src] = nil
+        if not w or now() - w.t > 30000 then notice(src, 'Nothing to confirm. Type /wipebase [radius] first.'); return end
+        local nProps, nCups = wipeArea(w.at, w.r)
+        notice(src, string.format('Wiped %d pieces and %d tool cupboards within %d m.', nProps, nCups, w.r))
+        M.log:info('admin %d (%s) wiped %d pieces and %d cupboards within %d m of %.1f, %.1f, %.1f',
+            src, nameOf(src), nProps, nCups, w.r, w.at.x, w.at.y, w.at.z)
+        return
+    end
+    local r = math.floor(math.max(1, math.min(500, tonumber(args[1]) or 30)))
+    local at = playerCoords(src)
+    if not at then return end
+    local nProps, nCups = 0, 0
+    for _, p in pairs(props) do if Rules.dist(p.coords, at) <= r then nProps = nProps + 1 end end
+    for _, c in pairs(cupboards) do if Rules.dist(c.coords, at) <= r then nCups = nCups + 1 end end
+    if nProps + nCups == 0 then notice(src, 'Nothing built within ' .. r .. ' m.'); return end
+    wipePending[src] = { r = r, at = at, t = now() }
+    notice(src, string.format('%d pieces and %d tool cupboards within %d m (storage contents too). Type /wipebase confirm within 30 s. This cannot be undone.',
+        nProps, nCups, r))
+end, false)
+
 --- IsAdminBuilding(source) -> boolean
 exports('IsAdminBuilding', function(src) return adminBuild[tonumber(src) or -1] == true end)
 
