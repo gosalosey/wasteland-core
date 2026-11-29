@@ -157,13 +157,68 @@ local function vehicleAtPump(pump)
     return best
 end
 
+-- "Check vehicle": a panel over the car (html/check.js). Closes when you walk
+-- away, get in, or after a while.
+local CHECK = 'vehCheck'
+local checking = nil   -- { veh, untilT }
+local function checkData(veh, s)
+    local p = s.parts or {}
+    return { name = GetLabelText(GetDisplayNameFromVehicleModel(GetEntityModel(veh))), fuel = s.fuel or 0, tank = s.tank or 50,
+        engine = GetVehicleEngineHealth(veh), body = GetVehicleBodyHealth(veh), bike = s.wheelsMax == 2, hasLock = s.hasLock, locked = s.locked,
+        parts = { battery = p.battery, engine = p.engine, wheels = p.wheels or 0, wheelsMax = s.wheelsMax or 4, cond = p.cond or {} },
+        cap = CAP }
+end
+local function checkPos(veh)
+    local c = GetEntityCoords(veh)
+    local _, maxv = GetModelDimensions(GetEntityModel(veh))
+    local ok, x, y = GetScreenCoordFromWorldCoord(c.x, c.y, c.z + maxv.z + 0.3)
+    return ok and { x = x, y = y } or false
+end
+local function closeCheck()
+    checking = nil
+    if uiRunning() and exports.wasteland_ui:IsOpen(CHECK) then exports.wasteland_ui:Close(CHECK) end
+end
+local function openCheck(veh)
+    local s = stateOf(veh)
+    if not s then return end
+    if not uiRunning() then notice(describe(s, veh)); return end
+    checking = { veh = veh, untilT = GetGameTimer() + 30000, waiting = true }
+    TriggerServerEvent('wasteland:vehicles:server:carrying')
+end
+RegisterNetEvent('wasteland:vehicles:client:carrying', function(carrying, labels)
+    if not checking or not checking.waiting or not DoesEntityExist(checking.veh) then return end
+    checking.waiting = false
+    local s = stateOf(checking.veh)
+    if not s then closeCheck(); return end
+    local d = checkData(checking.veh, s)
+    d.carrying, d.labels, d.pos = carrying, labels, checkPos(checking.veh)
+    if exports.wasteland_ui:IsOpen(CHECK) then exports.wasteland_ui:Update(CHECK, d)
+    else exports.wasteland_ui:Open(CHECK, { script = 'html/check.js', data = d, focus = false, cursor = false }) end
+end)
+Citizen.CreateThread(function()
+    while true do
+        if checking and not checking.waiting then
+            local veh, ped = checking.veh, PlayerPedId()
+            if not DoesEntityExist(veh) or GetGameTimer() > checking.untilT or IsPedInAnyVehicle(ped, false)
+                or #(GetEntityCoords(ped) - GetEntityCoords(veh)) > 6.0 then
+                closeCheck()
+            elseif uiRunning() and exports.wasteland_ui:IsOpen(CHECK) then
+                exports.wasteland_ui:Update(CHECK, { pos = checkPos(veh) })
+            end
+            Citizen.Wait(30)
+        else
+            Citizen.Wait(250)
+        end
+    end
+end)
+
 local function register()
     for _, id in ipairs(targetIds) do pcall(function() exports.wasteland_target:Remove(id) end) end
     targetIds = {}
     if not cfg or not targetRunning() then return end
     targetIds[#targetIds + 1] = exports.wasteland_target:AddGlobal('vehicle', {
         { label = 'Check vehicle', icon = '?', distance = 3.0, canInteract = when(function() return true end),
-            onSelect = function(data) local s = stateOf(data.entity); if s then notice(describe(s, data.entity)) end end },
+            onSelect = function(data) openCheck(data.entity) end },
         { label = 'Open trunk', icon = '▤', distance = 3.0, canInteract = when(function() return true end), onSelect = act('trunk') },
         -- the one-use kit new survivors get (the server checks they have it)
         { label = 'Full vehicle repair', icon = '★', distance = 3.0, onSelect = act('fullRepair'),
@@ -667,6 +722,7 @@ AddEventHandler('onResourceStop', function(res)
     stop(false)
     endPicking()
     if uiRunning() and exports.wasteland_ui:IsOpen(HUD) then exports.wasteland_ui:Close(HUD) end
+    closeCheck()
 end)
 
 -------------------------------------------------------------------------------

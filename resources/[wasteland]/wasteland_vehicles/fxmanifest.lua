@@ -33,4 +33,5 @@ files {
     'html/progress.js',
     'html/lockpick.js',
     'html/hud.js',
+    'html/check.js',
 }

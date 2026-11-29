@@ -1,5 +1,9 @@
 # Changelog
 
+## Vehicles: "Check vehicle" panel
+
+- Check vehicle (Left Alt on a car) opens a panel over the car: whether it will run (and why not), battery, engine parts, each tyre, fuel, engine, body and lock, with what fixes each one and a ✓ / ✗ for whether you carry that item. Closes when you walk away or get in.
+
 ## README: pictures of the current building props
 
 - The README shows the scrap-barricade building pieces that are in the game (wood, stone, metal, doors and gates, storage and lights, rain catcher, moonshine still) instead of the old October 18 props. The old pictures are removed.

@@ -1052,3 +1052,17 @@ end)
 
 --- GetSpawnPoints() -> list of { x, y, z, heading }   (admin overlay)
 exports('GetSpawnPoints', function() return M and M.config.spawnPoints or {} end)
+
+-- "Check vehicle": what the player carries of the items vehicles need (the panel
+-- shows ✓ / ✗ next to each fix).
+local CHECK_ITEMS = { 'car_battery', 'engine_parts', 'car_wheel', 'vehicle_repair_kit', 'jerry_can', 'lockpick', 'vehicle_lock' }
+M.netEvent('wasteland:vehicles:server:carrying', { rateLimit = { burst = 4, perSecond = 1 } }, function(src)
+    local carrying, labels = {}, {}
+    for _, item in ipairs(CHECK_ITEMS) do
+        carrying[item] = inv():GetItemCount(src, item) or 0
+        local d = inv():GetItemDefinition(item)
+        labels[item] = d and d.label or item
+    end
+    carrying.jerry_can_fuel = canWithFuel(src) ~= nil
+    TriggerClientEvent('wasteland:vehicles:client:carrying', src, carrying, labels)
+end)

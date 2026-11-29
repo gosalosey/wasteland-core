@@ -49,3 +49,23 @@ test('HUD parts: percent, colour level, flat and missing', () => {
     assert.strictEqual(v.parts.tyres[3].level, 'missing');
     assert.strictEqual(hud.view({}).parts, null);
 });
+
+const check = require(path.join(__dirname, '..', '..', 'resources', '[wasteland]', 'wasteland_vehicles', 'html', 'check.js'));
+
+test('check panel: missing parts, what fixes them, and whether you carry it', () => {
+    const d = { fuel: 0, tank: 50, engine: 1000, body: 950, parts: { battery: false, engine: true, wheels: 3, wheelsMax: 4, cond: { engine: 30, tyres: [90, 100, 100] } },
+        carrying: { car_wheel: 1, vehicle_repair_kit: 0, jerry_can: 1, jerry_can_fuel: false }, labels: { car_battery: 'Car battery' } };
+    const rows = check.rows(d);
+    const row = (n) => rows.find((r) => r.name === n);
+    assert.strictEqual(row('Battery').status, 'Missing');
+    assert.deepStrictEqual(row('Battery').fixes.map((f) => [f.label, f.have]), [['Car battery', false]]);
+    assert.strictEqual(row('Engine parts').level, 'low');
+    assert.deepStrictEqual(row('Engine parts').fixes.map((f) => f.item), ['vehicle_repair_kit', 'engine_parts']);
+    assert.strictEqual(row('Rear right tyre').status, 'Missing');
+    assert.strictEqual(row('Rear right tyre').fixes[0].have, true);
+    assert.strictEqual(row('Front right tyre').fixes.length, 0);
+    assert.strictEqual(row('Fuel').fixes[0].have, false); // a can, but empty
+    assert.strictEqual(row('Lock').status, 'None');
+    assert.strictEqual(check.blocker(d), 'No battery');
+    assert.strictEqual(check.blocker({ fuel: 10, engine: 1000, parts: { battery: true, engine: true, wheels: 2, wheelsMax: 2, cond: {} }, bike: true }), null);
+});
