@@ -23,7 +23,31 @@ That's it. Wasteland creates its own database tables. The recipe also installs t
 
 > **Base building props are included and free.** The building pieces (foundations, walls, doorways, window frames, ceilings, ramps, stairs, ladder hatches, doors, gates, garage doors, window bars, storage, a high external wall, a generator and lights) come from **wasteland_buildprops**: original models and textures made for Wasteland, in wood, stone and metal. Nothing to buy. Own the paid sinor-buildingProps-v2 pack, or have your own props? You can still use them: see [docs/INSTALL.md](docs/INSTALL.md#using-other-building-props). To switch base building off, set `basebuilding = false` in `modules.lua`.
 
-![Wasteland building props](docs/images/buildprops.png)
+The building pieces have a scrap-barricade look: scrap planks (wood), cinder blocks and concrete (stone), rusty corrugated sheet on angle iron (metal), with spray paint, blood and grime.
+
+**Wood**
+
+![Wood building pieces](docs/images/scrap/scrap_wood.jpg)
+
+**Stone**
+
+![Stone building pieces](docs/images/scrap/scrap_stone.jpg)
+
+**Metal**
+
+![Metal building pieces](docs/images/scrap/scrap_metal.jpg)
+
+**Doors, gates, garage doors, window bars and the high wall**
+
+![Doors, gates and the high wall](docs/images/scrap/scrap_extra.jpg)
+
+**Storage, generator, lights and other props**
+
+![Storage, generator, lights and other props](docs/images/scrap/scrap_props.jpg)
+
+**Rain catcher and moonshine still**
+
+![Rain catcher](docs/images/scrap/raincatcher.jpg) ![Moonshine still](docs/images/scrap/moonshine_still.jpg)
 
 Installing by hand, adding admins, or updating: see **[docs/INSTALL.md](docs/INSTALL.md)**.
 

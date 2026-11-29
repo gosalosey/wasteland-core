@@ -1,5 +1,9 @@
 # Changelog
 
+## README: pictures of the current building props
+
+- The README shows the scrap-barricade building pieces that are in the game (wood, stone, metal, doors and gates, storage and lights, rain catcher, moonshine still) instead of the old October 18 props. The old pictures are removed.
+
 ## HUD: body figure a little shorter
 
 - The body silhouette starts lower (same feet), so its head no longer runs into the noise ring's "QUIET" label.
