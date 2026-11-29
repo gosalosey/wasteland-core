@@ -32,7 +32,7 @@ return {
         sewing_kit = { label = 'Sewing kit', result = { name = 'sewing_kit', count = 1 },
             ingredients = { { name = 'rag', count = 2 }, { name = 'scrap_metal', count = 1 } }, seconds = 4 },
         campfire = { label = 'Campfire', result = { name = 'campfire', count = 1 },
-            ingredients = { { name = 'scrap_metal', count = 3 } }, seconds = 5 },
+            ingredients = { { name = 'wood_log', count = 2 } }, seconds = 5 },
         -- Base building (wasteland_basebuilding)
         -- Moonshine (moonshine.lua)
         moonshine_still = { label = 'Moonshine still', result = { name = 'moonshine_still', count = 1 },
@@ -51,7 +51,7 @@ return {
         saw_planks_5 = { label = 'Wood planks x20 (saw 5 logs)', result = { name = 'wood_planks', count = 20 },
             ingredients = { { name = 'wood_log', count = 5 } }, seconds = 12 },
         pickaxe = { label = 'Pickaxe', result = { name = 'pickaxe', count = 1 },
-            ingredients = { { name = 'scrap_metal', count = 3 }, { name = 'rag', count = 1 } }, seconds = 5 },
+            ingredients = { { name = 'wood_log', count = 1 }, { name = 'scrap_metal', count = 2 }, { name = 'rag', count = 1 } }, seconds = 5 },
         building_plan = { label = 'Building plan', result = { name = 'building_plan', count = 1 },
             ingredients = { { name = 'rag', count = 1 }, { name = 'duct_tape', count = 1 } }, seconds = 4 },
         metal_sheet = { label = 'Metal sheet', result = { name = 'metal_sheet', count = 1 },
@@ -66,8 +66,9 @@ return {
             ingredients = { { name = 'scrap_metal', count = 2 }, { name = 'duct_tape', count = 1 }, { name = 'rag', count = 1 } },
             seconds = 5, blueprint = 'blueprint_knife' },
         -- Starter tools (no blueprint, cheap): hatchet for trees, pickaxe for rocks.
+        -- The wood for the handle: log piles (no tool needed), or chopped trees.
         weapon_hatchet = { label = 'Hatchet', result = { name = 'weapon_hatchet', count = 1 },
-            ingredients = { { name = 'scrap_metal', count = 2 }, { name = 'rag', count = 1 } }, seconds = 5 },
+            ingredients = { { name = 'wood_log', count = 1 }, { name = 'scrap_metal', count = 1 }, { name = 'rag', count = 1 } }, seconds = 5 },
 
         -- Melee weapons and guns are the scrap weapons of wasteland_scrapweapons
         -- (their recipes are registered by that resource, see docs/scrapweapons.md).

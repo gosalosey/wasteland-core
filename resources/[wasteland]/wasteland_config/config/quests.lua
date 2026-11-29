@@ -39,7 +39,7 @@ return {
         quest = 'first_steps',
         askDelaySeconds = 8,
         command = 'tutorial',
-        doneText = 'That is the loop: loot scrap and rags, make tools, chop wood and mine stone, sell what you do not need. Traders buy almost anything, so everything you find is worth something. Good luck out there.',
+        doneText = 'That is the loop: loot scrap and rags, make tools, chop wood and mine stone, make what you need, sell the rest. Next: hold Left Alt on any camp trader and choose Jobs. The Getting started jobs show you farming the land, building a base, scavenging and fighting, and pay well. Good luck out there.',
     },
 
     quests = {
@@ -48,20 +48,100 @@ return {
             description = 'New out here? Let us get you a hatchet and a pickaxe, then put them to work and turn what you gather into cash.',
             objectives = {
                 { type = 'have', items = { 'weapon_hatchet', 'scrap_axe', 'weapon_battleaxe' }, label = 'a hatchet',
-                    materials = { { item = 'scrap_metal', count = 2 }, { item = 'rag', count = 1 } },
-                    hint = 'Craft one (K): 2 scrap metal + 1 rag. Scrap and rags are in dumpsters, trash cans, wrecked cars and crates: hold Left Alt on one and choose Search.' },
+                    materials = { { item = 'wood_log', count = 1 }, { item = 'scrap_metal', count = 1 }, { item = 'rag', count = 1 } },
+                    hint = 'Craft one (K): 1 log + 1 scrap metal + 1 rag. Logs: log piles (hold Left Alt, Take logs from; no tool needed). Scrap and rags: search dumpsters, trash cans, wrecked cars and crates.' },
                 { type = 'have', item = 'pickaxe', label = 'a pickaxe',
-                    materials = { { item = 'scrap_metal', count = 3 }, { item = 'rag', count = 1 } },
-                    hint = 'Craft one (K): 3 scrap metal + 1 rag. Keep searching dumpsters, trash cans, wrecks and crates for more.' },
+                    materials = { { item = 'wood_log', count = 1 }, { item = 'scrap_metal', count = 2 }, { item = 'rag', count = 1 } },
+                    hint = 'Craft one (K): 1 log + 2 scrap metal + 1 rag. Another log pile for the log; keep searching dumpsters, trash cans, wrecks and crates for scrap and rags.' },
                 { type = 'gather', kind = 'tree', count = 3, label = 'Chop trees',
                     hint = 'Go to a tree zone (the Lumber marks on your map). With the hatchet on you, hold Left Alt on a tree, choose Chop tree, and press E while the needle is in the green.' },
                 { type = 'gather', kind = 'rock', count = 3, label = 'Mine rocks',
                     hint = 'Go to a rock zone (the Mining marks on your map). With the pickaxe on you, hold Left Alt on a big rock, choose Mine rock, and press E in the green.' },
                 { type = 'sell', items = { 'wood_log', 'stone' }, count = 5, label = 'wood or stone',
                     hint = 'Go to a camp trader, hold Left Alt on them, choose Trade and sell your wood logs and stone. Traders buy almost anything you find.' },
+                { type = 'craft', recipe = 'campfire', count = 1, label = 'Campfire',
+                    hint = 'Craft a campfire (K): 2 logs. Place it from your inventory and light it (a match and 2 firewood) to cook food and get warm at night.' },
             },
             rewards = { cash = 50, items = { { name = 'water_bottle', count = 1 }, { name = 'canned_beans', count = 1 } } },
         },
+        -- Getting started: one job per thing the server has, so new players
+        -- learn how it works (every camp gives them; each can be done again).
+        starter_timber = {
+            label = 'Starter: Timber', cooldownMinutes = 30,
+            description = 'Everything here is built from wood. Take a hatchet to a tree zone (Lumber on the map), chop trees and bring the logs back. Logs also sell well.',
+            objectives = {
+                { type = 'gather', kind = 'tree', count = 4,
+                    hint = 'Tree zones are the Lumber marks on your map. Hold Left Alt on a tree with a hatchet on you, Chop tree, press E in the green.' },
+                { type = 'bring', item = 'wood_log', count = 6 },
+            },
+            rewards = { cash = 90 },
+        },
+        starter_stone = {
+            label = 'Starter: Stone for the walls', cooldownMinutes = 30,
+            description = 'Stone walls stop the dead far better than wood. Mine rocks with a pickaxe in a rock zone (Mining on the map) and bring stone.',
+            objectives = {
+                { type = 'gather', kind = 'rock', count = 4,
+                    hint = 'Rock zones are the Mining marks on your map. Hold Left Alt on a big rock with a pickaxe on you, Mine rock, press E in the green.' },
+                { type = 'bring', item = 'stone', count = 20 },
+            },
+            rewards = { cash = 90 },
+        },
+        starter_planks = {
+            label = 'Starter: Saw some planks', cooldownMinutes = 30,
+            description = 'Building pieces cost planks, not logs. Saw logs into planks in the crafting menu, then bring some for the camp walls.',
+            objectives = {
+                { type = 'craft', recipe = 'saw_planks', count = 3, hint = 'Crafting (K): Wood planks (saw a log) turns 1 log into 4 planks.' },
+                { type = 'bring', item = 'wood_planks', count = 10 },
+            },
+            rewards = { cash = 70 },
+        },
+        starter_base = {
+            label = 'Starter: Claim some ground', cooldownMinutes = 120,
+            description = 'A base keeps your things safe. Make a building plan, then place a tool cupboard where you want to build: it claims the ground and keeps the dead out for a while.',
+            objectives = {
+                { type = 'craft', recipe = 'building_plan', count = 1,
+                    hint = 'Crafting (K): Building plan (1 rag + 1 duct tape). Use it to open the build menu; the tool cupboard comes first.' },
+                { type = 'have', item = 'building_plan', label = 'a building plan',
+                    hint = 'Keep it: use the building plan from your inventory to build (outside camps and gather zones).' },
+            },
+            rewards = { cash = 60, items = { { name = 'wood_planks', count = 20 } } },
+        },
+        starter_scavenge = {
+            label = 'Starter: Learn to scavenge', cooldownMinutes = 30,
+            description = 'Most of what you need is lying around. Search anything you can: dumpsters, trash cans, fridges, wrecked cars, crates, bodies.',
+            objectives = {
+                { type = 'search', count = 6, label = 'containers',
+                    hint = 'Hold Left Alt on a dumpster, bin, fridge, crate or wreck and choose Search. Press E to take everything.' },
+            },
+            rewards = { cash = 60, items = { { name = 'bandage', count = 2 } } },
+        },
+        starter_trade = {
+            label = 'Starter: Know your trader', cooldownMinutes = 30,
+            description = 'Traders buy almost anything, so nothing you find is worthless. Sell what you do not need, then buy what you do.',
+            objectives = {
+                { type = 'sell', count = 10, label = 'anything to a trader',
+                    hint = 'Hold Left Alt on a camp trader, choose Trade, and sell from your inventory (items they buy show a price).' },
+            },
+            rewards = { cash = 50 },
+        },
+        starter_fire = {
+            label = 'Starter: A warm night', cooldownMinutes = 60,
+            description = 'Nights are cold and the dead run in the dark. Make a campfire, and bring firewood to keep it going.',
+            objectives = {
+                { type = 'craft', recipe = 'campfire', count = 1, hint = 'Crafting (K): Campfire (2 logs). Light it with a match and 2 firewood; cook on it.' },
+                { type = 'bring', item = 'firewood', count = 4 },
+            },
+            rewards = { cash = 60, items = { { name = 'matches', count = 5 } } },
+        },
+        starter_fight = {
+            label = 'Starter: Hold your ground', cooldownMinutes = 45,
+            description = 'Sooner or later you will have to fight. Zombies only walk by day and run at night, so learn on them in daylight. Shots draw more of them.',
+            objectives = {
+                { type = 'kill', count = 5, hint = 'Any zombie counts. A melee weapon is quiet; a gun is loud (a suppressor helps).' },
+            },
+            rewards = { cash = 80, items = { { name = 'bandage', count = 2 } } },
+        },
+
         scrap_run = {
             label = 'Scrap run', cooldownMinutes = 45,
             description = 'We need metal for the walls. Bring scrap.',

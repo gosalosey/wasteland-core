@@ -1,5 +1,11 @@
 # Changelog
 
+## Wood recipes; starter jobs; tutorial ends with a campfire
+
+- Campfire: 2 logs (was 3 scrap metal). Hatchet: 1 log + 1 scrap metal + 1 rag. Pickaxe: 1 log + 2 scrap metal + 1 rag. Logs come from log piles with no tool, so the first hatchet can always be made.
+- Tutorial: the hints say where logs come from; a last step makes a campfire; at the end it points players to the camp Jobs.
+- Eight "Starter:" jobs at every camp, one per part of the game: Timber (chop trees, bring logs), Stone for the walls (mine, bring stone), Saw some planks, Claim some ground (building plan for a base), Learn to scavenge, Know your trader (sell), A warm night (campfire, firewood), Hold your ground (kill zombies). Each explains what to do and pays.
+
 ## New characters: made and started at Airfield Camp
 
 - The character creator (and the spot before a character is picked) is at Airfield Camp (1766.48, 3261.57, 43.14, heading 105.56), inside the safe zone.
