@@ -1,5 +1,9 @@
 # Changelog
 
+## Updater: map install fixed
+
+- The map failed to unpack (paths over 260 characters inside Temp). Maps now unpack with tar into a short folder on the system drive and are copied with robocopy (works when the server is on another drive).
+
 ## Updater: maps when already up to date
 
 - Answering no to "Reinstall it anyway?" no longer skips installing a missing map (apocalypse map or satellite map).

@@ -355,17 +355,21 @@ if ($mapHave -ne $MapCommit) {
         $mzip = Join-Path $tmp 'map.zip'
         Say 'Downloading the map (this takes a while)...'
         Invoke-WebRequest -Uri "https://codeload.github.com/$MapRepo/zip/$MapCommit" -OutFile $mzip -UseBasicParsing
-        $mdir = Join-Path $tmp 'map'
+        $mdir = Join-Path $env:SystemDrive ('wlx' + (Get-Random)) # short: deep map paths pass 260 characters in Temp
         Say 'Unpacking the map...'
-        Expand-Archive -LiteralPath $mzip -DestinationPath $mdir -Force
+        New-Item -ItemType Directory -Force -Path $mdir | Out-Null
+        tar.exe -xf $mzip -C $mdir
+        if ($LASTEXITCODE -ne 0) { Remove-Item -LiteralPath $mdir -Recurse -Force -ErrorAction SilentlyContinue; throw 'Could not unpack the download.' }
         $mroot = Get-ChildItem -LiteralPath $mdir -Directory | Select-Object -First 1
         $mnew = Join-Path $mroot.FullName '[the_apocalypse_project]'
         if (-not (Test-Path -LiteralPath $mnew)) { throw 'The map download does not contain [the_apocalypse_project].' }
         New-Item -ItemType Directory -Force -Path (Join-Path $ServerPath 'resources\[map]') | Out-Null
         if (Test-Path -LiteralPath $mapPath) { Remove-Item -LiteralPath $mapPath -Recurse -Force }
-        Move-Item -LiteralPath $mnew -Destination $mapPath
+        robocopy $mnew $mapPath /E /MOVE /NFL /NDL /NJH /NJS /NP | Out-Null # works across drives
+        if ($LASTEXITCODE -ge 8) { throw 'Could not copy the map into resources\[map].' }
         Set-Content -LiteralPath $mapVersionFile -Value $MapCommit -Encoding ASCII
         Say 'Map installed: resources\[map]\[the_apocalypse_project]' Green
+        Remove-Item -LiteralPath $mdir -Recurse -Force -ErrorAction SilentlyContinue
     }
 }
 $cfg = Get-Content -LiteralPath $cfgPath
@@ -396,15 +400,18 @@ if ($satHave -ne $SatCommit) {
         $szip = Join-Path $tmp 'satmap.zip'
         Say 'Downloading the satellite map...'
         Invoke-WebRequest -Uri "https://codeload.github.com/$SatRepo/zip/$SatCommit" -OutFile $szip -UseBasicParsing
-        $sdir = Join-Path $tmp 'satmap'
-        Expand-Archive -LiteralPath $szip -DestinationPath $sdir -Force
+        $sdir = Join-Path $env:SystemDrive ('wlx' + (Get-Random)) # short: deep map paths pass 260 characters in Temp
+        New-Item -ItemType Directory -Force -Path $sdir | Out-Null
+        tar.exe -xf $szip -C $sdir
+        if ($LASTEXITCODE -ne 0) { Remove-Item -LiteralPath $sdir -Recurse -Force -ErrorAction SilentlyContinue; throw 'Could not unpack the download.' }
         $sroot = Get-ChildItem -LiteralPath $sdir -Directory | Select-Object -First 1
         $sstream = Join-Path $sroot.FullName 'oulsen_satmap\stream'
         if (-not (Test-Path -LiteralPath $sstream)) { throw 'The satellite map download does not contain its stream folder.' }
         New-Item -ItemType Directory -Force -Path (Join-Path $ServerPath 'resources\[map]') | Out-Null
         if (Test-Path -LiteralPath $satPath) { Remove-Item -LiteralPath $satPath -Recurse -Force }
         New-Item -ItemType Directory -Force -Path $satPath | Out-Null
-        Move-Item -LiteralPath $sstream -Destination (Join-Path $satPath 'stream')
+        robocopy $sstream (Join-Path $satPath 'stream') /E /MOVE /NFL /NDL /NJH /NJS /NP | Out-Null
+        if ($LASTEXITCODE -ge 8) { throw 'Could not copy the satellite map.' }
         Copy-Item -LiteralPath (Join-Path $sroot.FullName 'LICENSE') -Destination (Join-Path $satPath 'LICENSE') -Force
         $manifest = @(
             "fx_version 'cerulean'",
@@ -415,6 +422,7 @@ if ($satHave -ne $SatCommit) {
         Set-Content -LiteralPath (Join-Path $satPath 'fxmanifest.lua') -Value $manifest -Encoding ASCII
         Set-Content -LiteralPath $satVersionFile -Value $SatCommit -Encoding ASCII
         Say 'Satellite map installed: resources\[map]\wasteland_satmap' Green
+        Remove-Item -LiteralPath $sdir -Recurse -Force -ErrorAction SilentlyContinue
     }
 }
 $cfg = Get-Content -LiteralPath $cfgPath
