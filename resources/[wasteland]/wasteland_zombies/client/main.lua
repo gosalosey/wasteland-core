@@ -301,7 +301,17 @@ end)
 -- Chasing within reach: the swing (it hits only if the target is still in
 -- reach, in front, with nothing in between, when it lands) or keep after
 -- them. mods (special infected): { windupMult, cooldownMult }.
+-- Day: zombies only walk; they run only at night (zombies.lua dayWalk).
+local function paced(speed)
+    local dw = cfg and cfg.dayWalk
+    if dw and dw.enabled ~= false and not Rules.isNight(GetClockHours()) then
+        return math.min(speed, dw.maxDaySpeed or 1.0)
+    end
+    return speed
+end
+
 local function chaseStep(ped, b, dist, speed, mods)
+    speed = paced(speed)
     local t = GetGameTimer()
     mods = mods or {}
     if b.stunUntil and t < b.stunUntil then return end -- just got hit (hit reactions)
@@ -439,7 +449,7 @@ local function think(ped, b, info, investigate, night)
             b.mode, b.nextTask = 'idle', 0
         elseif t >= (b.nextTask or 0) then
             b.nextTask = t + 4000
-            TaskGoToCoordAnyMeans(ped, i.x, i.y, i.z, math.max(1.0, k.speed * 0.8), 0, false, 786603, 0xbf800000)
+            TaskGoToCoordAnyMeans(ped, i.x, i.y, i.z, paced(math.max(1.0, k.speed * 0.8)), 0, false, 786603, 0xbf800000)
         end
     elseif t >= (b.nextTask or 0) then
         b.mode, b.nextTask = 'idle', t + 20000
@@ -530,6 +540,7 @@ WLZ.Client = {
     isZombie = function(ped) return zombieInfo(ped) ~= nil end,
     survivors = function() return survivorList end,
     chaseStep = chaseStep,
+    paced = paced,
     playAttack = playAttack,
 }
 

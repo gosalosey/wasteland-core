@@ -1,5 +1,10 @@
 # Changelog
 
+## Zombies walk by day, run at night
+
+- Day (06:00 - 20:59): every zombie only walks, whatever its kind (runners too), personality (sprinters) or special. Night (21:00 - 05:59): full speed as before.
+- Setting: `dayWalk = { enabled = true, maxDaySpeed = 1.0 }` in zombies.lua.
+
 ## Attachments on the scrap guns
 
 - The scrap guns (pipe shotgun, pump, double-barrel, bolt rifle, lever rifle) take attachments now. Their models have no mount points for the game's parts, so the effects are scripted:

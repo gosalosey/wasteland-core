@@ -495,6 +495,11 @@ M = Wasteland.DefineModule({
         file = 'zombies.lua',
         optional = true,
         schema = { type = 'table', fields = {
+            -- Day: zombies only walk (every speed capped at maxDaySpeed); night: full speed.
+            dayWalk = { type = 'table', default = {}, fields = {
+                enabled = { type = 'boolean', default = true },
+                maxDaySpeed = NUM(1.0, 0.5, 3),
+            } },
             population = { type = 'table', fields = {
                 perPlayer = INT(8, 0, 50), nightMultiplier = NUM(1.5, 0, 5), maxTotal = INT(60, 0, 300),
                 spawnMin = NUM(70, 10, 400), spawnMax = NUM(140, 20, 500), spawnBatch = INT(3, 1, 20),
@@ -603,7 +608,8 @@ local function clientConfig()
     for _, k in pairs(M.config.kinds) do add(k.models) end
     for _, k in pairs((M.config.ai or {}).specials or {}) do if type(k) == 'table' then add(k.models) end end
     return { detection = M.config.detection, attack = M.config.attack, kinds = M.config.kinds, models = all,
-        ai = WLZ.AI.settings(M.config.ai), sounds = M.config.sounds, hitReaction = M.config.hitReaction }
+        ai = WLZ.AI.settings(M.config.ai), sounds = M.config.sounds, hitReaction = M.config.hitReaction,
+        dayWalk = M.config.dayWalk }
 end
 
 -- A client lists the zombie models its game does not have (custom models

@@ -1,5 +1,10 @@
 -- Zombies: how many, what kinds, how they find you, what a hit does.
 return {
+    -- Day (06:00 - 20:59): zombies only walk, whatever their kind or
+    -- personality. Night (21:00 - 05:59): runners run and everything chases
+    -- at full speed. maxDaySpeed: 1 = walk (2 = run, 3 = sprint).
+    dayWalk = { enabled = true, maxDaySpeed = 1.0 },
+
     population = {
         perPlayer = 12,            -- zombies kept around each player (day)
         nightMultiplier = 1.5,     -- more at night (21:00 - 06:00)

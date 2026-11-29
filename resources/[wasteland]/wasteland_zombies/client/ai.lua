@@ -31,7 +31,7 @@ local function loadDict(d)
 end
 
 local function goTo(ped, p, speed)
-    TaskGoToCoordAnyMeans(ped, p.x + 0.0, p.y + 0.0, p.z + 0.0, math.max(1.0, speed), 0, false, 786603, 0xbf800000)
+    TaskGoToCoordAnyMeans(ped, p.x + 0.0, p.y + 0.0, p.z + 0.0, C().paced(math.max(1.0, speed)), 0, false, 786603, 0xbf800000)
 end
 
 -------------------------------------------------------------------------------
