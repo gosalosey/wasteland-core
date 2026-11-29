@@ -1,5 +1,9 @@
 # Changelog
 
+## Mr. Crane at all three camps
+
+- Mr. Crane (story, Act I "The choice") stands beside Hollis at Airfield, Yellow Jack and Mirror Park Camp. The step now says "Go back to Hollis at any camp".
+
 ## Hollis at all three camps
 
 - Hollis (story) stands at Airfield Camp, Mirror Park Camp and Yellow Jack Camp; talking to him at any of them counts. Objectives say so.

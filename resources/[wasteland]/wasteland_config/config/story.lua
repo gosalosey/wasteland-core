@@ -45,7 +45,8 @@ return {
                 onlyDuring = { 'tomas' },
                 idle = 'Go away. Please. I don\'t know how long I have.' },
             crane = { name = 'Mr. Crane', role = 'A man in a clean suit', model = 's_m_m_highsec_01',
-                coords = { x = 1849.8, y = 3676.6, z = 34.27, heading = 20.0 }, scenario = 'WORLD_HUMAN_STAND_IMPATIENT',
+                coords = { x = 1726.43, y = 3263.78, z = 41.16, heading = 284.21 }, exact = true,
+                also = { { x = 2000.68, y = 3082.26, z = 47.09, heading = 134.44 }, { x = 959.11, y = -209.85, z = 73.21, heading = 347.71 } }, scenario = 'WORLD_HUMAN_STAND_IMPATIENT',
                 onlyDuring = { 'the_choice' },
                 idle = 'I am a patient man. Not that patient.' },
         },
@@ -188,7 +189,7 @@ return {
 
             -- 12 --------------------------------------------------------
             { id = 'the_choice', type = 'talk', npc = 'hollis', title = 'The choice',
-                objective = 'Go back to Sandy Shores. Hollis has a visitor.',
+                objective = 'Go back to Hollis at any camp. He has a visitor.',
                 dialogue = {
                     lines = {
                         { who = 'hollis', text = 'You made it. Good. Bad news: we have company. Suit showed up an hour ago, says he is "with the company". Hasn\'t blinked once.' },
