@@ -21,7 +21,9 @@ describe('/stuck', function()
     server:command(id, 'character select 1'); server:advance(500)
     server:clientEvent(id, 'wasteland:appearance:server:save', defaults('mp_m_freemode_01')); server:advance(500)
     server.players[id].coords = { x = 1700.0, y = 3500.0, z = 35.0 } -- near Sandy Shores
-    local function ev(name) local l = server:clientEventsFor(id, 'wasteland:camps:client:' .. name); return l[#l], #l end
+    -- (a new character is sent to its start camp once: count spawnAt from here)
+    local base = #server:clientEventsFor(id, 'wasteland:camps:client:spawnAt')
+    local function ev(name) local l = server:clientEventsFor(id, 'wasteland:camps:client:' .. name); return l[#l], #l - (name == 'spawnAt' and base or 0) end
     local function send(name) server:clientEvent(id, 'wasteland:camps:server:' .. name); server:advance(100) end
 
     it('shows the nearest safe camp and how long to stand still', function()

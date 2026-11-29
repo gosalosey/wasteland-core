@@ -224,6 +224,7 @@ M = Wasteland.DefineModule({
                 waitSeconds = { type = 'number', default = 10, min = 0, max = 120 },
                 cooldownMinutes = { type = 'number', default = 30, min = 0, max = 10080 },
             } },
+            newCharacterCamp = { type = 'string', nullable = true, pattern = '^[%a][%w_]*$' },
             chooseSpawnOnLogin = { type = 'boolean', default = true,
                 description = 'Returning characters choose: last known position or a safe camp' },
             tradeDistance = { type = 'number', default = 4.0, min = 1, max = 20 },
@@ -318,6 +319,22 @@ AddEventHandler('wasteland:appearance:saved', function(src, characterId, appeara
         if c.safe then list[#list + 1] = { id = c.id, label = c.label, traders = #c.traders } end
     end
     if #list == 0 then protect(src, false); return end
+    -- one fixed start camp: no choice
+    local start = M.config.newCharacterCamp
+    if start then
+        for _, c in ipairs(M.config.camps) do
+            if c.id == start then
+                local at = c.spawn or { x = c.coords.x, y = c.coords.y, z = c.coords.z, heading = 0.0 }
+                protect(src, true)
+                M.log:info('player %d starts at %s', src, c.label)
+                TriggerClientEvent('wasteland:camps:client:spawnAt', src, at, c.label)
+                Citizen.SetTimeout(8000, function() if not choosing[src] then protect(src, false) end end)
+                TriggerEvent('wasteland:camps:spawnChosen', src, c.id)
+                return
+            end
+        end
+        M.log:warn('camps.lua: newCharacterCamp "%s" is not a camp; new characters choose', tostring(start))
+    end
     choosing[src] = true
     protect(src, true)
     TriggerClientEvent('wasteland:camps:client:chooseSpawn', src, list)

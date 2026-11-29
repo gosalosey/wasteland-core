@@ -25,6 +25,9 @@ return {
     -- Returning characters choose where they wake up: their last known
     -- position or one of the safe camps (new characters always pick a camp).
     chooseSpawnOnLogin = false,
+    -- New characters start at this camp (its `spawn` spot) without a choice.
+    -- nil: they pick a camp after the character creator.
+    newCharacterCamp = 'airfield',
 
     -- Traders buy anything you carry (except cash), not only what is on
     -- their list. A shop's own `sell` price wins; otherwise the price is
@@ -158,6 +161,7 @@ return {
     camps = {
         {
             id = 'airfield', label = 'Airfield Camp', coords = { x = 1748.36, y = 3263.51, z = 41.29 }, radius = 70,
+            spawn = { x = 1766.48, y = 3261.57, z = 43.14, heading = 105.56 },  -- new characters start here
             blip = { sprite = 40, color = 2 },
             traders = {
                 { shop = 'general', model = 's_m_m_trucker_01', coords = { x = 1751.86, y = 3263.51, z = 41.29, heading = 90.0 } },

@@ -1,5 +1,10 @@
 # Changelog
 
+## New characters: made and started at Airfield Camp
+
+- The character creator (and the spot before a character is picked) is at Airfield Camp (1766.48, 3261.57, 43.14, heading 105.56), inside the safe zone.
+- New characters start on that same spot, no camp choice. Setting: `newCharacterCamp = 'airfield'` in camps.lua (nil = choose a camp as before); the camp's `spawn` is where they appear.
+
 ## Vehicles: "Check vehicle" panel
 
 - Check vehicle (Left Alt on a car) opens a panel over the car: whether it will run (and why not), battery, engine parts, each tyre, fuel, engine, body and lock, with what fixes each one and a ✓ / ✗ for whether you carry that item. Closes when you walk away or get in.
