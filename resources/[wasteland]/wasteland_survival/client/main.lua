@@ -142,7 +142,7 @@ local function hudData()
     return {
         voice = voiceData(),
         noise = noise,
-        mode = hudMode,
+        mode = (IsPauseMenuActive() and not hudEditing) and 'off' or hudMode, -- out of the way on the pause map
         health = healthPercent(ped),
         stamina = staminaPercent(),
         armor = plate and math.max(0, math.min(100, math.floor(plate.current / plate.max * 100 + 0.5))) or nil,
@@ -186,6 +186,16 @@ local function ensureHud()
     end
 end
 ensureHudLater = ensureHud
+
+-- The pause map: hide the HUD while it is open, bring it back after.
+Citizen.CreateThread(function()
+    local was = false
+    while true do
+        Citizen.Wait(250)
+        local now = IsPauseMenuActive()
+        if now ~= was then was = now; ensureHud() end
+    end
+end)
 
 -- Other HUD pieces (the vehicle HUD) move in the same edit mode:
 -- 'wasteland:hud:editing'(true) when it starts, (false, saved) when it ends.

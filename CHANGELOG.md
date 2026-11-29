@@ -1,5 +1,9 @@
 # Changelog
 
+## HUD hides on the pause map
+
+- The survival HUD (body, rings, name and cash) no longer covers the pause map; it comes back when the map closes.
+
 ## Beds: head at the head end
 
 - Resting players lay the wrong way round on the new bed model. `bed.lie.turn` 270 -> 90 in `basebuilding.lua`.
