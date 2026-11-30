@@ -187,6 +187,19 @@ local function ensureHud()
 end
 ensureHudLater = ensureHud
 
+-- The satellite map (wasteland_satmap) draws its minimap only at radar zoom
+-- 1100; the game resets the zoom every frame, so it is held while it runs.
+Citizen.CreateThread(function()
+    while true do
+        if GetResourceState('wasteland_satmap') == 'started' then
+            local untilT = GetGameTimer() + 5000
+            while GetGameTimer() < untilT do SetRadarZoom(1100); Citizen.Wait(0) end
+        else
+            Citizen.Wait(5000)
+        end
+    end
+end)
+
 -- The pause map: hide the HUD while it is open, bring it back after.
 Citizen.CreateThread(function()
     local was = false

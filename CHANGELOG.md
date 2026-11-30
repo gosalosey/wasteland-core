@@ -1,5 +1,10 @@
 # Changelog
 
+## Satellite map: minimap and no grid
+
+- The minimap was blank: the satellite minimap only draws at radar zoom 1100, which wasteland_survival now holds while wasteland_satmap runs.
+- The updater installs the pack's no-grid images (no green/red grid lines) and reinstalls existing satellite maps once to get them.
+
 ## Updater: map install fixed
 
 - The map failed to unpack (paths over 260 characters inside Temp). Maps now unpack with tar into a short folder on the system drive and are copied with robocopy (works when the server is on another drive).

@@ -389,13 +389,15 @@ if ((Test-Path -LiteralPath $mapPath) -and -not ($cfg | Where-Object { $_ -match
 # left out (it forced the minimap zoom every frame). Credits: docs/map.md.
 $SatRepo = 'Oulsen/oulsen_satmap'
 $SatCommit = 'e09e2ca9102f1309ee27e9c100cf252d70fd6fa5'
+$SatVersion = "$SatCommit-nogrid" # its no-grid images over the grid ones
 $satPath = Join-Path $ServerPath 'resources\[map]\wasteland_satmap'
 $satVersionFile = Join-Path $satPath 'WASTELAND_SATMAP_VERSION.txt'
 $satHave = ''
 if (Test-Path -LiteralPath $satVersionFile) { $satHave = (Get-Content -LiteralPath $satVersionFile -TotalCount 1).Trim() }
-if ($satHave -ne $SatCommit) {
+if ($satHave -ne $SatVersion) {
     Say ''
-    Say 'The satellite map (detailed pause map and minimap) is not installed.' Yellow
+    if ($satHave -eq '') { Say 'The satellite map (detailed pause map and minimap) is not installed.' Yellow }
+    else { Say 'The satellite map has an update (no grid lines).' Yellow }
     if (Ask 'Download and install it now? (about 150 MB download, 64 MB installed)') {
         $szip = Join-Path $tmp 'satmap.zip'
         Say 'Downloading the satellite map...'
@@ -412,6 +414,8 @@ if ($satHave -ne $SatCommit) {
         New-Item -ItemType Directory -Force -Path $satPath | Out-Null
         robocopy $sstream (Join-Path $satPath 'stream') /E /MOVE /NFL /NDL /NJH /NJS /NP | Out-Null
         if ($LASTEXITCODE -ge 8) { throw 'Could not copy the satellite map.' }
+        Get-ChildItem -LiteralPath (Join-Path $sroot.FullName 'nogrid') -Filter '*.ytd' | ForEach-Object {
+            Copy-Item -LiteralPath $_.FullName -Destination (Join-Path $satPath 'stream') -Force }
         Copy-Item -LiteralPath (Join-Path $sroot.FullName 'LICENSE') -Destination (Join-Path $satPath 'LICENSE') -Force
         $manifest = @(
             "fx_version 'cerulean'",
@@ -420,7 +424,7 @@ if ($satHave -ne $SatCommit) {
             "description 'Satellite pause map and minimap by Oulsen (MIT, see LICENSE; github.com/Oulsen/oulsen_satmap). Map images only.'"
         )
         Set-Content -LiteralPath (Join-Path $satPath 'fxmanifest.lua') -Value $manifest -Encoding ASCII
-        Set-Content -LiteralPath $satVersionFile -Value $SatCommit -Encoding ASCII
+        Set-Content -LiteralPath $satVersionFile -Value $SatVersion -Encoding ASCII
         Say 'Satellite map installed: resources\[map]\wasteland_satmap' Green
         Remove-Item -LiteralPath $sdir -Recurse -Force -ErrorAction SilentlyContinue
     }
