@@ -7,7 +7,11 @@
 -- inside. It is gone after lifetimeMinutes. Admins: /supplydrop (random
 -- point) or /supplydrop here.
 --
--- VERIFY IN-GAME: points are picked from the map (open ground).
+-- Drop points: best set in game. Stand on open ground and type
+-- /supplydrop addpoint <name> (e.g. /supplydrop addpoint the old farm);
+-- /supplydrop removepoint removes the nearest, /supplydrop points counts
+-- them. Once one is added in game, those saved points are used instead of
+-- the list below (the list is copied in first, so nothing is lost).
 return {
     intervalMinutes = 45,
     lifetimeMinutes = 20,
@@ -30,13 +34,9 @@ return {
     },
 
     points = {
-        { x = 1733.0, y = 3275.0, z = 41.1, label = 'the Sandy Shores airfield' },
         { x = 2135.0, y = 4782.0, z = 40.9, label = 'the Grapeseed airstrip' },
         { x = 1360.0, y = 3140.0, z = 40.4, label = 'the Grand Senora desert' },
-        { x = -126.0, y = 6290.0, z = 31.4, label = 'Paleto Bay' },
-        { x = 1180.0, y = 2650.0, z = 37.8, label = 'Harmony' },
         { x = -1120.0, y = 4920.0, z = 218.0, label = 'the Altruist hills' },
         { x = 2550.0, y = 2600.0, z = 37.9, label = 'the quarry road' },
-        { x = 330.0, y = -1590.0, z = 29.3, label = 'Strawberry' },
     },
 }

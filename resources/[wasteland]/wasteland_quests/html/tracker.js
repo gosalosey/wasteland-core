@@ -32,7 +32,9 @@
                 if (i === next && o.how) box.appendChild(h('div', { class: 'wqt-how', text: o.how }));
             });
             if (q.ready) {
-                box.appendChild(h('div', { class: 'wqt-hand', text: q.handIn
+                box.appendChild(h('div', { class: 'wqt-hand', text: q.tutorial
+                    ? 'All done! Make room in your pockets: the reward comes by itself'
+                    : q.handIn
                     ? 'Hand in at ' + q.handIn.label + ' · ' + distance(q.handIn.metres)
                     : 'Hand in at a camp' }));
             }

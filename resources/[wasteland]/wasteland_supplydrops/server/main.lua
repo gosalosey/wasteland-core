@@ -46,9 +46,22 @@ local function activeList()
     return out
 end
 
+-- Drop points: set in game by admins (/supplydrop addpoint, removepoint),
+-- saved on the server; until then the points in supplydrops.lua.
+local function savedPoints()
+    local raw = GetResourceKvpString('points')
+    if not raw or raw == '' then return nil end
+    local ok, list = pcall(json.decode, raw)
+    return ok and type(list) == 'table' and list or nil
+end
+local function points() return savedPoints() or M.config.points end
+local function savePoints(list) SetResourceKvp('points', json.encode(list)) end
+
 -- Thread only (WDB waits for the database).
 local function spawnDrop(point)
-    local p = point or Rules.pickPoint(M.config.points, activeList(), M.config.minGap, math.random)
+    local list = points()
+    if #list == 0 then return nil, 'no drop points (admins: /' .. M.config.adminCommand .. ' addpoint)' end
+    local p = point or Rules.pickPoint(list, activeList(), M.config.minGap, math.random)
     if not p then return nil, 'no free drop point' end
     local id, err = WDB.insert(SQL.insert, { p.label or 'Supply drop', p.x, p.y, p.z, os.time() })
     if not id then
@@ -189,7 +202,7 @@ M = Wasteland.DefineModule({
     onInit = function(mod)
         M = mod -- DefineModule may run onInit before it returns
         -- Checks a schema cannot express: fail with a clear message.
-        if #M.config.points == 0 then return false, 'supplydrops.lua: add at least one point' end
+        if #M.config.points == 0 and not savedPoints() then M.log:warn('no drop points: admins add them with /%s addpoint', M.config.adminCommand) end
         for _, it in ipairs(M.config.items) do
             if not inv():GetItemDefinition(it.name) then   -- may be registered later by another resource
                 M.log:warn('supplydrops.lua: item "%s" is not in inventory.lua items (yet)', it.name)
@@ -198,10 +211,49 @@ M = Wasteland.DefineModule({
         if not commandRegistered then
             -- /supplydrop        a drop now at a random point
             -- /supplydrop here   a drop where you stand
+            -- /supplydrop addpoint [name]   save where you stand as a drop point
+            -- /supplydrop removepoint       remove the nearest point (50 m)
+            -- /supplydrop points            how many, and the nearest
             RegisterCommand(M.config.adminCommand, function(source, args)
                 local src = tonumber(source) or 0
                 if src ~= 0 and not IsPlayerAceAllowed(tostring(src), M.config.adminAce) then return end
                 if not (M and M.active) then return end
+                local function say(msg) if src == 0 then print(msg) else notice(src, msg) end end
+                local sub = args[1]
+                if sub == 'addpoint' or sub == 'removepoint' or sub == 'points' then
+                    local list = {}
+                    for _, q in ipairs(points()) do list[#list + 1] = { x = q.x, y = q.y, z = q.z, label = q.label } end
+                    local here = src ~= 0 and playerCoords(src) or nil
+                    local nearest, nd
+                    if here then
+                        for i, q in ipairs(list) do
+                            local d = math.sqrt((q.x - here.x) ^ 2 + (q.y - here.y) ^ 2)
+                            if not nd or d < nd then nearest, nd = i, d end
+                        end
+                    end
+                    if sub == 'points' then
+                        say(string.format('%d drop points%s.%s', #list, savedPoints() and ' (set in game)' or ' (from supplydrops.lua)',
+                            nearest and string.format(' Nearest: %s, %d m away.', list[nearest].label or '?', math.floor(nd)) or ''))
+                        return
+                    end
+                    if not here then say('Use this in game.'); return end
+                    if sub == 'addpoint' then
+                        local name = table.concat(args, ' ', 2)
+                        if name == '' then name = 'a drop zone' end
+                        name = name:sub(1, 40)
+                        list[#list + 1] = { x = here.x, y = here.y, z = here.z, label = name }
+                        savePoints(list)
+                        M.log:info('admin %d added drop point "%s" at %.1f, %.1f, %.1f', src, name, here.x, here.y, here.z)
+                        say(string.format('Drop point "%s" saved (%d points). Drops land here now and then.', name, #list))
+                    else
+                        if not nearest or nd > 50 then say('No drop point within 50 m.'); return end
+                        local gone = table.remove(list, nearest)
+                        savePoints(list)
+                        M.log:info('admin %d removed drop point "%s"', src, tostring(gone.label))
+                        say(string.format('Drop point "%s" removed (%d left).', gone.label or '?', #list))
+                    end
+                    return
+                end
                 Citizen.CreateThread(function()
                     local point = nil
                     if args[1] == 'here' and src ~= 0 then

@@ -1,5 +1,10 @@
 # Changelog
 
+## Tutorial reward and supply drop points
+
+- Tutorial: a finished tutorial whose reward did not fit got stuck showing "Hand in at a camp" (it has no hand-in). It now pays as soon as there is room (any inventory change, or on joining), the tracker says to make room, and the "make room" message shows at most once a minute. It is marked done before the reward is given, so it can never pay twice.
+- Supply drops: admins set drop points in game: `/supplydrop addpoint <name>`, `/supplydrop removepoint` (nearest, 50 m), `/supplydrop points`. Saved points replace the list in supplydrops.lua. Removed the default points in towns or camps (Sandy airfield, Paleto Bay, Harmony, Strawberry).
+
 ## Satellite map: minimap and no grid
 
 - The minimap was blank: the satellite minimap only draws at radar zoom 1100, which wasteland_survival now holds while wasteland_satmap runs.

@@ -94,7 +94,7 @@ local function trackerData()
         local c, d = nearestCamp(q, p)
         out[i] = { label = q.label, ready = q.ready, objectives = q.objectives,
             ago = q.startedAt and WLQ.Rules.duration(now - q.startedAt) or nil,
-            handIn = c and { label = c.label, metres = math.floor(d) } or nil }
+            handIn = c and { label = c.label, metres = math.floor(d) } or nil, tutorial = q.tutorial }
     end
     return { quests = out }
 end

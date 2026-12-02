@@ -103,4 +103,21 @@ describe('supply drops (SDK example)', function()
         expect(#events(server, -1, 'wasteland:supplydrops:client:remove') >= 1).toBe(true)
         expect(#server:lines('raised:')).toBe(0)
     end)
+
+    it('admins set drop points in game: addpoint, points, removepoint; drops use them', function()
+        local function note() return last(events(server, id, 'wasteland:supplydrops:client:notice')).args[1] end
+        server.aces[id .. '|wasteland.admin'] = true
+        server.players[id].coords = { x = 500.0, y = 500.0, z = 30.0 }
+        server:command(id, 'supplydrop addpoint the old farm'); server:advance(100)
+        expect(note()).toContain('"the old farm" saved')
+        server:command(id, 'supplydrop points'); server:advance(100)
+        expect(note()).toContain('(set in game)')
+        expect(note()).toContain('Nearest: the old farm, 0 m')
+        server:command(id, 'supplydrop removepoint'); server:advance(100)
+        expect(note()).toContain('"the old farm" removed')
+        server:command(id, 'supplydrop removepoint'); server:advance(100)
+        expect(note()).toBe('No drop point within 50 m.')
+        server.aces[id .. '|wasteland.admin'] = nil
+        server.players[id].coords = { x = 101.0, y = 100.0, z = 30.0 }
+    end)
 end)

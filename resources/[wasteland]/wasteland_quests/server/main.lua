@@ -142,7 +142,7 @@ local function activeList(src, s)
             list[#list + 1] = { id = id, label = q.label, description = q.description,
                 objectives = objectivesOf(src, id, q, s.active[id].progress, recipes),
                 ready = Rules.complete(q, s.active[id].progress, countFor(src)),
-                startedAt = s.active[id].startedAt, rewards = rewardsText(q), handIn = handInCamps(q) }
+                startedAt = s.active[id].startedAt, rewards = rewardsText(q), handIn = handInCamps(q), tutorial = q.tutorial == true }
         end
     end
     return list
@@ -287,20 +287,27 @@ end
 
 -- The tutorial is done: rewards (all items or none; tried again on the
 -- next change when they do not fit), cash, finished for good.
+local roomNoticeAt = {} -- source -> time of the last "make room" notice
 local function finishTutorial(src, s, cid)
     local q, id = tutorialQuest()
     if not q or not s.active[id] or not Rules.complete(q, s.active[id].progress, countFor(src)) then return end
+    -- taken off first: giving items fires inventory updates that call back in here
+    local a = s.active[id]
+    s.active[id] = nil
     local given = {}
     for _, it in ipairs(q.rewards.items) do
         if not inv():AddItem(src, it.name, it.count) then
             for _, g in ipairs(given) do inv():RemoveItem(src, g.name, g.count) end
-            notice(src, 'Tutorial done! Make room in your inventory for the reward.')
+            s.active[id] = a
+            if GetGameTimer() - (roomNoticeAt[src] or -60000) >= 60000 then
+                roomNoticeAt[src] = GetGameTimer()
+                notice(src, 'Tutorial done! Make room in your inventory for the reward: it comes by itself.')
+            end
             return
         end
         given[#given + 1] = it
     end
     if q.rewards.cash and q.rewards.cash > 0 then inv():AddCash(src, q.rewards.cash) end
-    s.active[id] = nil
     s.done[id] = nowUnix()
     s.tutorial = 'done'
     save(cid)
@@ -367,6 +374,8 @@ local function haveCheck(src)
     if s and q and s.active[id] then
         progress(src, { type = 'have', count = countFor(src) })
         if s.active[id] then materialNotices(src, q, s.active[id]) end
+        local s2, cid = stateOf(src)
+        if s2 and s2.active[id] then finishTutorial(src, s2, cid) end -- e.g. room made for the reward
     end
 end
 
@@ -433,6 +442,8 @@ local function load(src, cid)
     states[cid], online[cid] = data, src
     lastSent[src] = nil
     sendTracker(src)
+    -- a finished tutorial whose reward did not fit before: pay it now if it can
+    Citizen.SetTimeout(3000, function() if online[cid] == src then haveCheck(src) end end)
     -- not asked yet: ask a moment after spawning (camps: once a spawn is chosen)
     if not data.tutorial and tutorialQuest() and GetResourceState('wasteland_camps') ~= 'started' then
         Citizen.SetTimeout(M.config.tutorial.askDelaySeconds * 1000, function()
