@@ -39,6 +39,11 @@
                 bar.style.width = Math.round(s.cond * 100) + '%';
                 cell.appendChild(bar);
             }
+            if (typeof s.fill === 'number') {
+                const bar = h('span', { class: 'wlhb-cond wlhb-fill' + (s.fill <= 0.001 ? ' is-low' : '') });
+                bar.style.width = Math.max(4, Math.round(s.fill * 100)) + '%';
+                cell.appendChild(bar);
+            }
             root.appendChild(cell);
         });
     }
@@ -65,5 +70,6 @@
         '.wlhb-count { position: absolute; right: 4px; bottom: 4px; font-size: 10px; color: #fff; text-shadow: 0 1px 2px #000; }',
         '.wlhb-cond { position: absolute; left: 0; bottom: 0; height: 3px; background: #7fc75a; }',
         '.wlhb-cond.is-low { background: #e0533f; }',
+        '.wlhb-fill { background: #e0a43a; } .wlhb-fill.is-low { background: #e0533f; }',
     ].join('\n');
 })();

@@ -428,7 +428,11 @@ local function hotbarData()
                 local cur = s.metadata and tonumber(s.metadata.durability) or d.durability
                 cond = math.max(0, math.min(1, cur / d.durability))
             end
-            slots[i] = { key = i, label = d.label, image = d.image, count = s.count, cond = cond, color = d.color,
+            local fill = nil
+            if d.gauge then
+                fill = math.max(0, math.min(1, (s.metadata and tonumber(s.metadata[d.gauge.field]) or 0) / d.gauge.max))
+            end
+            slots[i] = { key = i, label = d.label, image = d.image, count = s.count, cond = cond, fill = fill, color = d.color,
                 cash = s.name == defs.cashItem }
         else
             slots[i] = { key = i }

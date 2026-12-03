@@ -65,6 +65,16 @@ WLI.ITEM_SCHEMA = {
         attachments = { type = 'map', default = {}, keys = { type = 'enum', values = { 'suppressor', 'flashlight', 'scope', 'grip', 'extmag' } },
             values = { type = 'string', pattern = '^[%u%d_]+$' },
             description = 'Guns: GTA component per attachment slot, or SCRIPTED (no game part: the effect is done by script, for custom guns)' },
+        gauge = {
+            type = 'table', nullable = true,
+            description = 'Shows how full the item is from a number in its metadata (jerry can: fuel)',
+            fields = {
+                field = { type = 'string', required = true, pattern = '^[%a][%w_]*$', maxLength = 32, description = 'Metadata key, e.g. fuel' },
+                max = { type = 'number', required = true, min = 0.01, max = 1000000 },
+                unit = { type = 'string', default = '', maxLength = 8 },
+                label = { type = 'string', default = 'Contents', maxLength = 24 },
+            },
+        },
         repairs = { type = 'enum', values = WLI.CATEGORIES,
             description = 'Category of items this one repairs: the screen offers "Repair with ..." on damaged items of it' },
     },

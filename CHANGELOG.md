@@ -1,5 +1,9 @@
 # Changelog
 
+## Jerry can fuel gauge
+
+- Jerry cans show their fuel: a fuel bar up the side of the tile, the litres in the corner ("12L", or "Empty" in red), "Fuel 12.3 / 20 L" / "Fuel: full" / "Fuel: empty" in the hover box, and an orange bar on the hotbar. New item setting `gauge = { field, max, unit, label }` (inventory.lua) for any item that holds an amount.
+
 ## Supply drop points
 
 - supplydrops.lua: 9 drop points set and checked in game (Paleto gas station, west airstrip, Sandy Shores, the quarry, and five across Los Santos).

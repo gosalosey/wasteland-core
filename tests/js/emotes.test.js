@@ -74,6 +74,19 @@ test('inventory hover box: name, amount, money for cash, condition', () => {
         ['Pistol', 'Amount: 1 · Condition 80%']);
 });
 
+test('jerry can fuel gauge: empty, part full, full; shown in the hover box', () => {
+    const can = { label: 'Jerry can', gauge: { field: 'fuel', max: 20, unit: 'L', label: 'Fuel' } };
+    const s = (fuel) => ({ name: 'jerry_can', count: 1, metadata: fuel == null ? {} : { fuel: fuel } });
+    assert.deepStrictEqual(invUi.gauge(can, s(null)), { share: 0, text: 'Fuel: empty', short: 'Empty' });
+    const half = invUi.gauge(can, s(12.34));
+    assert.strictEqual(half.text, 'Fuel 12.3 / 20 L'); assert.strictEqual(half.short, '12L');
+    assert.ok(Math.abs(half.share - 0.617) < 0.001);
+    assert.strictEqual(invUi.gauge(can, s(20)).text, 'Fuel: full (20 L)');
+    assert.strictEqual(invUi.gauge(can, s(99)).share, 1);
+    assert.strictEqual(invUi.gauge({ label: 'Rag' }, s(5)), null);
+    assert.deepStrictEqual(invUi.tipLines(can, s(5), null, 'cash'), ['Jerry can', 'Amount: 1 · Fuel 5 / 20 L']);
+});
+
 const trade = require(path.join(R, 'wasteland_trade', 'html', 'trade.js'));
 
 test('trade status line', () => {

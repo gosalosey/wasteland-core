@@ -220,6 +220,20 @@
         return { share: share, text: 'Condition ' + Math.round(share * 100) + '%', ruined: false };
     }
 
+    // How full an item with a gauge is (jerry can: fuel): { share 0-1, text, short } or null.
+    function gauge(def, stack) {
+        const g = def && def.gauge;
+        if (!g || !(g.max > 0)) return null;
+        const raw = stack && stack.metadata ? Number(stack.metadata[g.field]) : 0;
+        const v = Math.max(0, Math.min(g.max, isFinite(raw) ? raw : 0));
+        const unit = g.unit ? ' ' + g.unit : '';
+        const n = Math.round(v * 10) / 10;
+        const text = v <= 0.05 ? (g.label || 'Contents') + ': empty'
+            : v >= g.max - 0.05 ? (g.label || 'Contents') + ': full (' + g.max + unit + ')'
+            : (g.label || 'Contents') + ' ' + n + ' / ' + g.max + unit;
+        return { share: v / g.max, text: text, short: v <= 0.05 ? 'Empty' : Math.round(v) + (g.unit || '') };
+    }
+
     function formatKg(v) { return (Math.round(v * 10) / 10).toFixed(1); }
 
     // Short label for a tile: whole label when it fits, else initials.
@@ -235,6 +249,8 @@
         let amount = stack.name === cashItem ? '$' + Number(stack.count).toLocaleString('en-US')
             : 'Amount: ' + Number(stack.count).toLocaleString('en-US');
         if (cond) amount += ' · ' + cond.text;
+        const g = gauge(def, stack);
+        if (g) amount += ' · ' + g.text;
         return [name, amount];
     }
 
@@ -249,7 +265,7 @@
     }
 
     if (typeof module === 'object' && module.exports) {
-        module.exports = { tipLines: tipLines, cellSize: cellSize, footprint: footprint, fits: fits, findSpot: findSpot, stackAt: stackAt, decideDrop: decideDrop, quickTarget: quickTarget,
+        module.exports = { tipLines: tipLines, gauge: gauge, cellSize: cellSize, footprint: footprint, fits: fits, findSpot: findSpot, stackAt: stackAt, decideDrop: decideDrop, quickTarget: quickTarget,
             formatKg: formatKg, shortLabel: shortLabel, condition: condition, conditions: conditions, toF: toF, feels: feels, repairChoices: repairChoices };
         return;
     }
@@ -347,6 +363,16 @@
             const bar = h('span', { class: 'wli-item__dur' + (cond.share <= 0.25 ? ' is-low' : '') });
             bar.style.width = Math.round(cond.share * 100) + '%';
             el.appendChild(bar);
+        }
+        const gg = gauge(def, stack);
+        if (gg) {
+            // a fuel bar up the side and the litres in the corner
+            const tank = h('span', { class: 'wli-item__gauge' + (gg.share <= 0.001 ? ' is-empty' : '') });
+            const level = h('span', { class: 'wli-item__gauge-fill' });
+            level.style.height = Math.round(gg.share * 100) + '%';
+            tank.appendChild(level);
+            el.appendChild(tank);
+            if (!(stack.count > 1)) el.appendChild(h('span', { class: 'wli-item__count' + (gg.share <= 0.001 ? ' is-empty' : ''), text: gg.short }));
         }
         const hot = st.snap.hotbar ? st.snap.hotbar.indexOf(stack.uid) : -1;
         if (hot >= 0) el.appendChild(h('span', { class: 'wli-item__hot', text: String(hot + 1) }));
@@ -902,6 +928,10 @@
         '.wli-item__hot { position: absolute; left: 3px; top: 1px; font-size: 10px; color: var(--wl-accent-strong); font-weight: 700; }',
         '.wli-item__dur { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--wl-ok); }',
         '.wli-item__dur.is-low { background: #e0533f; }',
+        '.wli-item__gauge { position: absolute; right: 3px; top: 4px; bottom: 6px; width: 5px; border-radius: 3px; background: rgba(0,0,0,0.55); border: 1px solid rgba(255,255,255,0.15); overflow: hidden; }',
+        '.wli-item__gauge-fill { position: absolute; left: 0; right: 0; bottom: 0; background: linear-gradient(#f2c14e, #d98a1c); }',
+        '.wli-item__gauge.is-empty { border-color: rgba(224,83,63,0.6); }',
+        '.wli-item__count.is-empty { color: #ff9c8c; }',
         '.wli-item.is-ruined { filter: grayscale(0.85) brightness(0.75); }',
         '.wli-item.is-ruined::after { content: "RUINED"; position: absolute; right: 3px; bottom: 5px; font-size: 9px; font-weight: 700; color: #ff9c90; letter-spacing: 0.05em; }',
         '.wli-ghost { position: fixed; pointer-events: none; z-index: 50; opacity: 0.9; }',

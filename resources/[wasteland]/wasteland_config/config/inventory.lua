@@ -383,7 +383,8 @@ return {
         car_wheel = { label = 'Wheel', image = 'wheel_1', category = 'material', width = 3, height = 3, weight = 7, stack = 1,
             description = 'A car needs four.' },
         jerry_can = { label = 'Jerry can', category = 'tool', width = 2, height = 3, weight = 1, stack = 1,
-            description = 'Holds 20 L of fuel. Fill it at a gas pump.' },
+            gauge = { field = 'fuel', max = 20, unit = 'L', label = 'Fuel' }, -- max: vehicles.lua jerryCanLitres
+            description = 'Holds 20 L of fuel. Fill it at a gas pump or siphon a car; pour it into a car or a generator.' },
         -- limit: a player can carry at most this many (one at a time).
         full_vehicle_repair = { label = 'Full vehicle repair', image = 'repairkit3', category = 'tool', width = 2, height = 2, weight = 1.5,
             stack = 1, limit = 1,
