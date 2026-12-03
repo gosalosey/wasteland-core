@@ -22,6 +22,7 @@
 -- An NPC with `exact = true` (a spot placed by hand) is never moved.
 -- `also = { { x, y, z, heading }, ... }`: the same NPC also stands at these
 -- spots (placed by hand); talking to him at any of them counts.
+-- A collect / read item with `exact = true` also lies exactly at its coords.
 -- VERIFY IN-GAME: the places are picked from the map.
 return {
     enabled = true,
@@ -122,8 +123,8 @@ return {
 
             -- 7 ---------------------------------------------------------
             { id = 'ward_journal', type = 'read', title = 'Ward\'s notes',
-                objective = 'Find Dr. Ward\'s notes in the clinic.',
-                coords = { x = -252.0, y = 6324.0, z = 32.4 }, prop = 'prop_notepod_01', label = 'Read Dr. Ward\'s notes',
+                objective = 'Find Dr. Ward\'s notes near the clinic.',
+                coords = { x = -235.87, y = 6330.73, z = 32.38 }, exact = true, prop = 'prop_notepod_01', label = 'Read Dr. Ward\'s notes',
                 note = {
                     title = 'Personal notes, Dr. E. Ward',
                     text = 'Day 3. LAZARUS was supposed to restart dead tissue. It does. It does not stop.\n\n'

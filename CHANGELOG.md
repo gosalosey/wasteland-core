@@ -1,5 +1,9 @@
 # Changelog
 
+## Dr. Ward's notes reachable
+
+- The Lazarus File: Dr. Ward's notes now lie on the ground next to the Paleto clinic (they were on the roof, out of reach). Objective now says "near the clinic". Story items can use `exact = true` so they lie exactly where placed.
+
 ## NPC voices
 
 - Story characters speak their dialogue with AI voices (each has their own voice): every line and reply plays as it types out, and stops when you move on or close. Camp traders (general, medic, gunsmith) and the tailor say a random greeting when you open their shop (`greet` lines in camps.lua / tailor.lua).

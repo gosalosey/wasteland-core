@@ -80,7 +80,7 @@ describe('story: Patient Zero, act I', function()
         for _ = 1, 8 do env.TriggerEvent('wasteland:zombies:died', 'u', 'walker', nil, id, { x = -250.0, y = 6330.0, z = 32.4 }) end
         server:advance(100)
         expect(step()).toBe('ward_journal')
-        at(-252.0, 6324.0, 32.4)
+        at(-235.87, 6330.73, 32.38)
         ev('read', 'ward_journal')
         expect(step()).toBe('tomas')
     end)
