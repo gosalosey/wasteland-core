@@ -86,7 +86,7 @@ describe('story: Patient Zero, act I', function()
     end)
 
     it('Tomas: mercy needs antibiotics; then he gives the keycard', function()
-        at(2432.0, 4972.0, 46.8)
+        at(2447.84, 4982.59, 46.85)
         ev('talk', 'tomas')
         ev('choose', 'mercy')
         expect(last('wasteland:story:client:reply').args[1].keep).toBe(true)

@@ -29,10 +29,10 @@ local function loadModel(name)
     return HasModelLoaded(hash) and hash or nil
 end
 
-local function groundAt(x, y, z)
+local function groundAt(x, y, z, above)
     RequestCollisionAtCoord(x, y, z)
     for _ = 1, 20 do
-        local ok, gz = GetGroundZFor_3dCoord(x, y, z + 3.0, false)
+        local ok, gz = GetGroundZFor_3dCoord(x, y, z + (above or 3.0), false)
         if ok then return gz end
         Wait(50)
     end
@@ -92,7 +92,8 @@ local function spawnNpc(n)
     -- are moved to the nearest road edge when players could not reach them.
     local spot
     if n.exact then
-        local gz = groundAt(n.coords.x, n.coords.y, n.coords.z)
+        -- look from just above the spot, so indoors it finds the floor, not the ceiling or roof
+        local gz = groundAt(n.coords.x, n.coords.y, n.coords.z, 0.5)
         spot = vector3(n.coords.x, n.coords.y, (gz and math.abs(gz - n.coords.z) < 1.5) and gz or n.coords.z)
     else
         spot = safeSpot(n.coords)

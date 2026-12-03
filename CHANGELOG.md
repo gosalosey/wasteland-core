@@ -1,5 +1,9 @@
 # Changelog
 
+## Tomas findable
+
+- The Lazarus File, step 8: Tomas now waits inside the old ranch house near Grapeseed (a spot placed by hand), and the map marker points there. Hand-placed (`exact`) NPCs look for the floor from just above their spot, so indoors they stand on the floor, not on the roof.
+
 ## Dr. Ward's notes reachable
 
 - The Lazarus File: Dr. Ward's notes now lie on the ground next to the Paleto clinic (they were on the roof, out of reach). Objective now says "near the clinic". Story items can use `exact = true` so they lie exactly where placed.

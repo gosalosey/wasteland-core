@@ -42,7 +42,7 @@ return {
                 also = { { x = 952.81, y = -203.67, z = 73.08, heading = 290.92 }, { x = 1999.34, y = 3051.24, z = 47.21, heading = 356.16 } }, exact = true, scenario = 'WORLD_HUMAN_STAND_MOBILE',
                 idle = 'Static, static, static. Come back when you have something.' },
             tomas = { name = 'Tomas Reyes', role = "Dr. Ward's assistant", model = 'a_m_y_genstreet_01',
-                coords = { x = 2432.5, y = 4972.2, z = 46.8, heading = 140.0 }, scenario = 'WORLD_HUMAN_BUM_SLUMPED',
+                coords = { x = 2447.84, y = 4982.59, z = 46.85, heading = 326.66 }, exact = true, scenario = 'WORLD_HUMAN_BUM_SLUMPED',
                 onlyDuring = { 'tomas' },
                 idle = 'Go away. Please. I don\'t know how long I have.' },
             crane = { name = 'Mr. Crane', role = 'A man in a clean suit', model = 's_m_m_highsec_01',
@@ -137,8 +137,8 @@ return {
 
             -- 8 ---------------------------------------------------------
             { id = 'tomas', type = 'talk', npc = 'tomas', title = 'The assistant',
-                objective = 'Find Tomas at the old ranch near Grapeseed.',
-                coords = { x = 2432.5, y = 4972.2, z = 46.8 }, radius = 30,
+                objective = 'Find Tomas inside the old ranch house near Grapeseed.',
+                coords = { x = 2447.84, y = 4982.59, z = 46.85 }, radius = 30,
                 dialogue = {
                     lines = {
                         { who = 'tomas', text = 'Stay back! Did... did she send you? Elena?' },
