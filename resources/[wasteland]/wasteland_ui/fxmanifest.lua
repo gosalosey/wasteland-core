@@ -24,4 +24,7 @@ files {
     'html/index.html',
     'html/style.css',
     'html/shell.js',
+    'html/voice.js',
+    'html/voice/index.json',
+    'html/voice/*.ogg',
 }

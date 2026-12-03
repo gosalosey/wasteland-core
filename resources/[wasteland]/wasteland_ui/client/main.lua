@@ -125,6 +125,14 @@ exports('Close', function(name)
     return true
 end)
 
+--- Speak a line with its recorded NPC voice (html/voice, made by
+--- tools/voices/make_voices.py). Lines without a recording stay silent.
+--- Say(nil) stops the voice.
+exports('Say', function(text)
+    send({ type = 'say', text = type(text) == 'string' and text or nil })
+    return true
+end)
+
 exports('IsOpen', function(name)
     return screens[name] ~= nil
 end)

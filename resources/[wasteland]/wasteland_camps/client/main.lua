@@ -89,7 +89,11 @@ local function spawnTrader(camp, index, t)
     if targetRunning() then
         targets[key] = exports.wasteland_target:AddEntity(ped, {
             { label = 'Trade (' .. t.label .. ')', icon = '$', distance = 3.0,
-                onSelect = function() TriggerServerEvent('wasteland:camps:server:open', camp.id, index) end },
+                onSelect = function()
+                    TriggerServerEvent('wasteland:camps:server:open', camp.id, index)
+                    -- a spoken greeting (AI voice line, if recorded)
+                    if t.greet and #t.greet > 0 and uiRunning() then exports.wasteland_ui:Say(t.greet[math.random(#t.greet)]) end
+                end },
         })
     end
 end

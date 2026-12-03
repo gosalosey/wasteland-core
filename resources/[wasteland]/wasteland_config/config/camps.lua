@@ -61,6 +61,7 @@ return {
     shops = {
         general = {
             label = 'General trader',
+            greet = { 'What do you need? I got a bit of everything.', 'Cash or trade, friend. No credit.', 'Back again? Take a look.' },
             items = {
                 { name = 'water_bottle', buy = 12, sell = 5, stock = 10, restock = 2 },
                 { name = 'soda_can', buy = 7, sell = 3, stock = 10, restock = 2 },
@@ -127,6 +128,7 @@ return {
         },
         medic = {
             label = 'Medic',
+            greet = { 'Bitten? Show me. No? Good. What do you need?', 'Bandages are cheap. Infections are not.', 'Keep pressure on it. Now, what can I get you?' },
             items = {
                 { name = 'bandage', buy = 15, sell = 7, stock = 10, restock = 2 },
                 { name = 'rag', buy = 5, sell = 2, stock = 10, restock = 3 },
@@ -136,6 +138,7 @@ return {
         },
         gunsmith = {
             label = 'Gunsmith',
+            greet = { 'Looking for something with a little more bite?', 'Every round counts out there. Buy smart.', "Don't point that at me. What are you after?" },
             items = {
                 { name = 'weapon_knife', buy = 60, sell = 30, stock = 3, restock = 1 },
                 { name = 'scrap_spiked_bat', buy = 45, sell = 20, stock = 3, restock = 1 },

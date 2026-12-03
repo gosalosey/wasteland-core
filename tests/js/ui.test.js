@@ -220,3 +220,23 @@ test('a script that loads on a later try is mounted normally', async () => {
     assert.deepStrictEqual(calls[0], ['mount', { ok: 1 }]);
     assert.ok(!posts.includes('failed'));
 });
+
+const voiceMod = require(require('node:path').join(__dirname, '..', '..', 'resources', '[wasteland]', 'wasteland_ui', 'html', 'voice.js'));
+
+require('node:test')('NPC voice: plays the recorded line, stops the last one, ignores unknown lines', async () => {
+    const assert = require('node:assert');
+    const played = [];
+    const v = voiceMod.createVoice({
+        base: 'voice/',
+        fetchIndex: () => Promise.resolve({ 'Hello there.': 'a1.ogg', 'Bye.': 'b2.ogg' }),
+        makeAudio: (src) => { const a = { src: src, paused: false, play() { played.push(this); }, pause() { this.paused = true; } }; return a; },
+    });
+    assert.strictEqual(await v.say('Hello there.'), true);
+    assert.strictEqual(played[0].src, 'voice/a1.ogg');
+    assert.strictEqual(await v.say('Not recorded'), false);
+    assert.strictEqual(played[0].paused, true, 'a new line stops the old one');
+    await v.say('Bye.');
+    await v.say(null);
+    assert.strictEqual(played[1].paused, true);
+    assert.strictEqual(played.length, 2);
+});

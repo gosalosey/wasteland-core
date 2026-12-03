@@ -199,7 +199,7 @@ local function clientConfig()
     for _, c in ipairs(camps) do
         local traders = {}
         for i, t in ipairs(c.traders) do
-            traders[i] = { label = M.config.shops[t.shop].label, model = t.model, coords = t.coords }
+            traders[i] = { label = M.config.shops[t.shop].label, greet = M.config.shops[t.shop].greet, model = t.model, coords = t.coords }
         end
         out[#out + 1] = { id = c.id, label = c.label, coords = c.coords, radius = c.radius, safe = c.safe, blip = c.blip, traders = traders }
     end
@@ -238,6 +238,7 @@ M = Wasteland.DefineModule({
             } },
             shops = { type = 'map', default = {}, keys = { type = 'string', pattern = '^[%a][%w_]*$' }, values = { type = 'table', fields = {
                 label = { type = 'string', required = true, minLength = 1, maxLength = 40 },
+                greet = { type = 'array', default = {}, items = { type = 'string', maxLength = 200 }, description = 'Spoken when a player opens the shop (AI voice lines, see tools/voices)' },
                 items = { type = 'array', default = {}, items = { type = 'table', fields = {
                     name = { type = 'string', required = true, pattern = '^[%w_]+$' },
                     buy = { type = 'integer', min = 1, max = 10000000 },

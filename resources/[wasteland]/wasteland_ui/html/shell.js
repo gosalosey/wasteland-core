@@ -249,8 +249,13 @@
         log: log,
     });
 
-    global.WastelandUI = Object.assign({ registerScreen: shell.registerScreen, post: post, log: log }, createHelpers(doc));
-    global.addEventListener('message', (e) => shell.handle(e.data));
+    const voice = global.WastelandVoice || { say: () => Promise.resolve(false) };
+    global.WastelandUI = Object.assign({ registerScreen: shell.registerScreen, post: post, log: log, say: voice.say }, createHelpers(doc));
+    global.addEventListener('message', (e) => {
+        const m = e.data;
+        if (m && m.wl === true && m.type === 'say') { voice.say(typeof m.text === 'string' ? m.text : null); return; }
+        shell.handle(m);
+    });
     global.addEventListener('error', (e) => log('error', (e.message || 'script error') + ' (' + (e.filename || '?') + ':' + (e.lineno || 0) + ')'));
     post('ready');
 })(typeof window !== 'undefined' ? window : this);

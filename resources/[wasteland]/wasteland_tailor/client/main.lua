@@ -119,6 +119,8 @@ local function openTailor(index)
     pointCamera(ped)
     exports.wasteland_ui:Open(SCREEN, { script = 'html/tailor.js',
         data = { title = shop.label, price = cfg.price, pieces = pieces } })
+    -- a spoken greeting (AI voice line, if recorded)
+    if cfg.greet and #cfg.greet > 0 then exports.wasteland_ui:Say(cfg.greet[math.random(#cfg.greet)]) end
 end
 
 local function partOf(slot, key)

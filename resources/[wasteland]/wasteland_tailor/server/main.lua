@@ -64,6 +64,7 @@ M = Wasteland.DefineModule({
                 color = { type = 'integer', default = 25, min = 0, max = 100 },
                 label = { type = 'string', default = 'Tailor', maxLength = 40 },
             } },
+            greet = { type = 'array', default = {}, items = { type = 'string', maxLength = 200 }, description = 'Spoken when a player opens the shop (AI voice lines, see tools/voices)' },
             shops = { type = 'array', default = {}, items = { type = 'table', fields = {
                 label = { type = 'string', required = true, minLength = 1, maxLength = 40 },
                 coords = { type = 'table', required = true, fields = {

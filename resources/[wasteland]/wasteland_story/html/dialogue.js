@@ -15,11 +15,13 @@
     const UI = window.WastelandUI;
     const h = UI.h;
     let st = null;
+    const say = (t) => { if (UI.say) UI.say(t); };   // the NPC's recorded voice, if the line has one
 
     function showLine() {
         const l = st.lines[st.i];
         st.who.textContent = l.who || st.data.npc;
         st.full = l.text || '';
+        say(st.full);
         st.started = performance.now();
         st.text.textContent = '';
         st.hint.textContent = st.i < st.lines.length - 1 ? 'Click / Space: next' : 'Click / Space: answer';
@@ -97,6 +99,7 @@
             st.phase = 'reply';
             st.choices.innerHTML = '';
             st.full = d.reply || '';
+            say(st.full);
             st.started = performance.now();
             st.hint.classList.remove('is-warn');
             st.hint.textContent = 'Click / Space: close';
@@ -104,6 +107,7 @@
         },
         unmount: function () {
             document.removeEventListener('keydown', onKey);
+            say(null);
             if (st) cancelAnimationFrame(st.raf);
             st = null;
         },

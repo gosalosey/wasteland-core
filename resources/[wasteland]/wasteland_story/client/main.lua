@@ -104,6 +104,8 @@ local function spawnNpc(n)
     SetEntityInvincible(ped, true); FreezeEntityPosition(ped, true)
     SetBlockingOfNonTemporaryEvents(ped, true); SetPedCanRagdoll(ped, false)
     SetPedDiesWhenInjured(ped, false); SetPedFleeAttributes(ped, 0, false)
+    -- no GTA chatter (phone calls, mumbling): story NPCs speak with their own voice lines
+    SetAmbientVoiceName(ped, 'NO_VOICE'); DisablePedPainAudio(ped, true); StopPedSpeaking(ped, true)
     if n.scenario then TaskStartScenarioInPlace(ped, n.scenario, 0, true) end
     local e = { ped = ped }
     local at = { x = spot.x, y = spot.y, z = spot.z }

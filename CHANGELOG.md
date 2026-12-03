@@ -1,5 +1,11 @@
 # Changelog
 
+## NPC voices
+
+- Story characters speak their dialogue with AI voices (each has their own voice): every line and reply plays as it types out, and stops when you move on or close. Camp traders (general, medic, gunsmith) and the tailor say a random greeting when you open their shop (`greet` lines in camps.lua / tailor.lua).
+- Story NPCs no longer do GTA chatter (phone calls, mumbling) that talked over them.
+- Recordings: 51 lines, 2 MB, in `wasteland_ui/html/voice/`, made offline with Kokoro (Apache 2.0) by `tools/voices/make_voices.py`. New export `wasteland_ui:Say(text)`. See docs/voices.md.
+
 ## Jerry can fuel gauge
 
 - Jerry cans show their fuel: a fuel bar up the side of the tile, the litres in the corner ("12L", or "Empty" in red), "Fuel 12.3 / 20 L" / "Fuel: full" / "Fuel: empty" in the hover box, and an orange bar on the hotbar. New item setting `gauge = { field, max, unit, label }` (inventory.lua) for any item that holds an amount.
