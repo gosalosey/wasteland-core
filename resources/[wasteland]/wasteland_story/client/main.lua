@@ -128,7 +128,41 @@ local function removeProp()
     prop = nil
 end
 
+-- A step with `vehicle = 'model'`: a parked, locked vehicle (exactly at its
+-- coords, facing coords.heading) that players search instead of an item.
+local function spawnVehicle(s)
+    local hash = loadModel(s.vehicle)
+    if not hash or prop then return end
+    local c = s.coords
+    local gz = groundAt(c.x, c.y, c.z, 0.5)
+    local veh = CreateVehicle(hash, c.x, c.y, (gz and math.abs(gz - c.z) < 2.0) and gz or c.z, (c.heading or 0.0) + 0.0, false, false)
+    SetModelAsNoLongerNeeded(hash)
+    if not veh or veh == 0 then return end
+    SetVehicleOnGroundProperly(veh)
+    SetEntityInvincible(veh, true); FreezeEntityPosition(veh, true)
+    -- only a quest prop: nobody can get in, drive it, break it or tow it. It is
+    -- local (each player has their own, the server and other players never see
+    -- it), so the vehicle module's trunk / siphon / parts / lockpick never apply.
+    SetVehicleDoorsLocked(veh, 2); SetVehicleDoorsLockedForAllPlayers(veh, true)
+    SetVehicleUndriveable(veh, true); SetVehicleEngineOn(veh, false, true, true)
+    SetVehicleCanBreak(veh, false); SetVehicleCanBeVisiblyDamaged(veh, false)
+    SetVehicleHasBeenOwnedByPlayer(veh, false); SetEntityCanBeDamaged(veh, false)
+    SetVehicleColours(veh, 0, 0)                 -- black, like the convoy
+    SetVehicleDoorOpen(veh, 2, false, true); SetVehicleDoorOpen(veh, 3, false, true)   -- back doors open
+    prop = { stepId = s.id, obj = veh }
+    if targetRunning() then
+        local event = s.type == 'read' and 'wasteland:story:server:read' or 'wasteland:story:server:collect'
+        prop.target = exports.wasteland_target:AddEntity(veh, { { label = s.label or 'Search', icon = '🔍', distance = 3.0,
+            onSelect = function()
+                -- where the player stands: the truck is long, its centre can be out of reach
+                local p = GetEntityCoords(PlayerPedId())
+                TriggerServerEvent(event, s.id, { x = p.x, y = p.y, z = p.z })
+            end } })
+    end
+end
+
 local function spawnProp(s)
+    if s.vehicle then return spawnVehicle(s) end
     local hash = loadModel(s.prop or 'prop_ld_case_01') or loadModel('prop_ld_case_01')
     if not hash then return end
     -- `exact` items (placed by hand in story.lua) lie exactly there

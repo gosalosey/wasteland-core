@@ -1,5 +1,10 @@
 # Changelog
 
+## Convoy truck to search
+
+- Act II: the convoy paperwork is found by searching a parked black truck at Rex's Diner ("Search the truck", then "Read the manifest"), not a small case on the ground. The truck is only a quest prop: locked, cannot be entered, driven or damaged, and local to each player, so trunk / siphon / parts / lockpick do not work on it.
+- Story collect / read steps can use `vehicle = 'model'` (with coords.heading) instead of a prop.
+
 ## Convoy moved to Rex's Diner
 
 - Act II (The Company): the convoy steps (visit, 10 turned guards, the document case, the manifest) moved from the Yellow Jack, now a safe camp where zombies cannot spawn, to Rex's Diner on Route 68. Hollis's line and its voice recording say Rex's Diner.

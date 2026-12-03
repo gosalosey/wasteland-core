@@ -149,9 +149,9 @@ describe('story: Patient Zero, act I', function()
         local env = server.resources.wasteland_story.env
         for _ = 1, 10 do env.TriggerEvent('wasteland:zombies:died', 'u', 'walker', nil, id, { x = 2560.0, y = 2588.0, z = 38.0 }) end
         server:advance(100)
-        at(2566.0, 2596.0, 38.0); ev('collect', 'manifest')
+        at(2541.33, 2589.81, 37.94); ev('collect', 'manifest')
         expect(count('story_manifest')).toBe(1)
-        at(2568.0, 2598.5, 38.0); ev('read', 'manifest_read')
+        at(2543.0, 2590.0, 37.94); ev('read', 'manifest_read')
         expect(step()).toBe('rook')
         at(-1582.0, 2786.0, 17.0)
         ev('talk', 'rook'); ev('choose', 'codes')

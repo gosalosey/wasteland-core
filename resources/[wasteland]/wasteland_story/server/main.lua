@@ -120,7 +120,7 @@ local function view(cid)
         else
             s.coords, s.radius = step.coords, step.radius or 5
             if step.type == 'defend' then s.seconds = step.seconds end
-            if step.type == 'collect' or step.type == 'read' then s.prop, s.label, s.exact = step.prop, step.label, step.exact == true end
+            if step.type == 'collect' or step.type == 'read' then s.prop, s.label, s.exact, s.vehicle = step.prop, step.label, step.exact == true, step.vehicle end
         end
         out.step = s
     end

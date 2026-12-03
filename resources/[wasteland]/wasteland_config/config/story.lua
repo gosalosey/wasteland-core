@@ -23,6 +23,8 @@
 -- `also = { { x, y, z, heading }, ... }`: the same NPC also stands at these
 -- spots (placed by hand); talking to him at any of them counts.
 -- A collect / read item with `exact = true` also lies exactly at its coords.
+-- `vehicle = 'model'` (collect / read): a parked, locked vehicle at coords
+-- (with heading) that players search instead of an item on the ground.
 -- VERIFY IN-GAME: the places are picked from the map.
 return {
     enabled = true,
@@ -269,7 +271,7 @@ return {
             -- 4 ---------------------------------------------------------
             { id = 'manifest', type = 'collect', title = 'The manifest',
                 objective = 'Search the abandoned truck for its paperwork.',
-                coords = { x = 2566.0, y = 2596.0, z = 38.0 }, prop = 'prop_ld_case_01', label = 'Take the document case',
+                coords = { x = 2541.33, y = 2589.81, z = 37.94, heading = 101.38 }, vehicle = 'mule', label = 'Search the truck',
                 item = 'story_manifest',
                 found = 'A document case, still locked to a dead man\'s wrist. You did not need the wrist.',
                 journal = 'You took the convoy\'s document case.' },
@@ -277,7 +279,7 @@ return {
             -- 5 ---------------------------------------------------------
             { id = 'manifest_read', type = 'read', title = 'Cargo: L-10',
                 objective = 'Read the convoy manifest.',
-                coords = { x = 2568.0, y = 2598.5, z = 38.0 }, prop = 'prop_notepod_01', label = 'Read the manifest',
+                coords = { x = 2541.33, y = 2589.81, z = 37.94, heading = 101.38 }, vehicle = 'mule', label = 'Read the manifest',
                 note = {
                     title = 'Halcyon Biotech, transport manifest #4471',
                     text = 'Origin: Humane Labs (cold store, recovered).\n'
