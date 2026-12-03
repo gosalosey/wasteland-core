@@ -214,12 +214,20 @@ M = Wasteland.DefineModule({
             -- /supplydrop addpoint [name]   save where you stand as a drop point
             -- /supplydrop removepoint       remove the nearest point (50 m)
             -- /supplydrop points            how many, and the nearest
+            -- /supplydrop clearpoints       remove every point (then add your own)
             RegisterCommand(M.config.adminCommand, function(source, args)
                 local src = tonumber(source) or 0
                 if src ~= 0 and not IsPlayerAceAllowed(tostring(src), M.config.adminAce) then return end
                 if not (M and M.active) then return end
                 local function say(msg) if src == 0 then print(msg) else notice(src, msg) end end
                 local sub = args[1]
+                if sub == 'clearpoints' then
+                    local n = #points()
+                    savePoints({})
+                    M.log:info('admin %d cleared all %d drop points', src, n)
+                    say(string.format('All %d drop points removed. No drops until you add some: /%s addpoint <name>.', n, M.config.adminCommand))
+                    return
+                end
                 if sub == 'addpoint' or sub == 'removepoint' or sub == 'points' then
                     local list = {}
                     for _, q in ipairs(points()) do list[#list + 1] = { x = q.x, y = q.y, z = q.z, label = q.label } end

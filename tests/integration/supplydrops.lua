@@ -117,6 +117,12 @@ describe('supply drops (SDK example)', function()
         expect(note()).toContain('"the old farm" removed')
         server:command(id, 'supplydrop removepoint'); server:advance(100)
         expect(note()).toBe('No drop point within 50 m.')
+        server:command(id, 'supplydrop clearpoints'); server:advance(100)
+        expect(note()).toContain('All 1 drop points removed')
+        server:command(id, 'supplydrop points'); server:advance(100)
+        expect(note()).toContain('0 drop points (set in game)')
+        server:command(id, 'supplydrop addpoint field'); server:advance(100)
+        expect(note()).toContain('(1 points)')
         server.aces[id .. '|wasteland.admin'] = nil
         server.players[id].coords = { x = 101.0, y = 100.0, z = 30.0 }
     end)

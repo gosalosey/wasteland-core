@@ -1,5 +1,9 @@
 # Changelog
 
+## Supply drops: clear all points
+
+- `/supplydrop clearpoints` (admins) removes every drop point at once, to start a fresh list with `/supplydrop addpoint`.
+
 ## Tutorial reward and supply drop points
 
 - Tutorial: a finished tutorial whose reward did not fit got stuck showing "Hand in at a camp" (it has no hand-in). It now pays as soon as there is room (any inventory change, or on joining), the tracker says to make room, and the "make room" message shows at most once a minute. It is marked done before the reward is given, so it can never pay twice.
