@@ -140,6 +140,40 @@ local function send(cid)
     end
 end
 
+-- Story items ('story_*') an act hands out or needs: the courier case, the
+-- keycard, the document case... They mean nothing once the act is over.
+local function actItems(a)
+    local out = {}
+    local function add(name) if type(name) == 'string' and name:sub(1, 6) == 'story_' then out[name] = true end end
+    for _, step in ipairs(a.steps or {}) do
+        add(step.item); add(step.needs)
+        for _, c in ipairs(step.dialogue and step.dialogue.choices or {}) do
+            for _, g in ipairs(c.give or {}) do add(g.name) end
+            for _, g in ipairs(c.bring or {}) do add(g.name) end
+        end
+    end
+    return out
+end
+
+-- Takes the leftover story items of finished acts out of the player's
+-- pockets (not ones an unfinished act still uses).
+local function clearFinished(cid)
+    local src, d = online[cid], data[cid]
+    if not src or not d then return end
+    local drop, keep = {}, {}
+    for _, a in ipairs(acts()) do
+        local st = d.acts[a.id]
+        local into = (st and st.step == nil) and drop or keep
+        for name in pairs(actItems(a)) do into[name] = true end
+    end
+    for name in pairs(drop) do
+        if not keep[name] then
+            local n = inv():GetItemCount(src, name) or 0
+            if n > 0 then inv():RemoveItem(src, name, n) end
+        end
+    end
+end
+
 -- A step is done: log it, move on, tell the player. The last step of an
 -- act shows the ending; the next act starts a little later.
 local function complete(cid, gotoId)
@@ -151,6 +185,7 @@ local function complete(cid, gotoId)
     save(cid)
     local src = online[cid]
     local actDone = st.step == nil
+    if actDone then clearFinished(cid) end
     if src then
         local nextStep = Rules.current(a, st)
         TriggerClientEvent('wasteland:story:client:stepDone', src, { title = step.title, next = nextStep and nextStep.title or nil,
@@ -407,6 +442,8 @@ local function load(src, cid)
     cur(cid)   -- the first act not done (a new one gets its intro)
     save(cid)
     send(cid)
+    -- story items left over from acts finished before (once the pockets are loaded)
+    Citizen.SetTimeout(5000, function() if data[cid] == d then clearFinished(cid) end end)
 end
 
 AddEventHandler('wasteland:players:characterLoaded', function(src, character)

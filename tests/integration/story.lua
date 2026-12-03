@@ -168,6 +168,7 @@ describe('story: Patient Zero, act I', function()
         expect(count('armor_plate')).toBe(1)
         expect(last('wasteland:story:client:stepDone').args[1].ending.title).toBe('Every Channel')
         expect(state().done).toBe(true)   -- every act done: the tracker goes
+        expect(count('story_manifest')).toBe(0)   -- leftover story items are taken back
     end)
 
     it('the journal tells both acts, with what you chose and the endings', function()

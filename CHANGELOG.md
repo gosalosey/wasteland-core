@@ -1,5 +1,9 @@
 # Changelog
 
+## Leftover story items cleared
+
+- When a story act ends, its leftover story items (convoy document case, keycard, ...) are taken out of your pockets. Characters who already finished an act lose them the next time they log in. Items an unfinished act still needs are kept.
+
 ## Convoy truck to search
 
 - Act II: the convoy paperwork is found by searching a parked black truck at Rex's Diner ("Search the truck", then "Read the manifest"), not a small case on the ground. The truck is only a quest prop: locked, cannot be entered, driven or damaged, and local to each player, so trunk / siphon / parts / lockpick do not work on it.
