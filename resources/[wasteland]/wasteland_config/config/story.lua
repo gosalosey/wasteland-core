@@ -169,7 +169,7 @@ return {
             -- 10 --------------------------------------------------------
             { id = 'lazarus', type = 'collect', title = 'The cold store',
                 objective = 'Take the last LAZARUS sample from the cold store.',
-                coords = { x = 3612.0, y = 3727.0, z = 28.7 }, prop = 'prop_med_bag_01', label = 'Open the cold-store case',
+                coords = { x = 3608.07, y = 3729.63, z = 29.69 }, exact = true, prop = 'prop_med_bag_01', label = 'Open the cold-store case',
                 item = 'story_lazarus_sample',
                 found = 'One vial left, frost on the glass. The label is hand-written: L-9 / FINAL / CURE?',
                 journal = 'You took the last LAZARUS sample from the cold store.' },
@@ -177,7 +177,7 @@ return {
             -- 11 --------------------------------------------------------
             { id = 'ward_recording', type = 'read', title = 'The last recording',
                 objective = 'Listen to the dictaphone next to the cold store.',
-                coords = { x = 3610.5, y = 3725.5, z = 28.7 }, prop = 'prop_boombox_01', label = 'Play the recording',
+                coords = { x = 3607.68, y = 3729.05, z = 29.69 }, exact = true, prop = 'prop_boombox_01', label = 'Play the recording',
                 note = {
                     title = 'Dictaphone, Dr. E. Ward (last entry)',
                     text = '"If you are hearing this, I did not make it out. Listen. The first patient was not a prisoner. It was me. '

@@ -132,7 +132,14 @@ local function spawnProp(s)
     local hash = loadModel(s.prop or 'prop_ld_case_01') or loadModel('prop_ld_case_01')
     if not hash then return end
     -- `exact` items (placed by hand in story.lua) lie exactly there
-    local spot = s.exact and vector3(s.coords.x, s.coords.y, s.coords.z) or safeSpot(s.coords)
+    local spot
+    if s.exact then
+        -- the surface just under the spot (a ledge, a floor indoors), not a roof above it
+        local gz = groundAt(s.coords.x, s.coords.y, s.coords.z, 0.5)
+        spot = vector3(s.coords.x, s.coords.y, (gz and math.abs(gz - s.coords.z) < 1.5) and gz or s.coords.z)
+    else
+        spot = safeSpot(s.coords)
+    end
     if prop then return end
     local obj = CreateObject(hash, spot.x, spot.y, spot.z, false, false, false)
     SetModelAsNoLongerNeeded(hash)

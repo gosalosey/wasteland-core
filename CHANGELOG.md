@@ -1,5 +1,9 @@
 # Changelog
 
+## LAZARUS sample reachable
+
+- The Lazarus File: the last LAZARUS sample and the dictaphone now sit on the ledge in the Humane Labs garage (spots placed by hand). Hand-placed story items find the surface just under their spot, so they rest on the ledge, not on the roof.
+
 ## Tomas findable
 
 - The Lazarus File, step 8: Tomas now waits inside the old ranch house near Grapeseed (a spot placed by hand), and the map marker points there. Hand-placed (`exact`) NPCs look for the floor from just above their spot, so indoors they stand on the floor, not on the roof.
