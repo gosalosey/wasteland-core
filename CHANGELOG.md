@@ -1,5 +1,9 @@
 # Changelog
 
+## Supply drops: export points
+
+- `/supplydrop exportpoints` (admins) writes the saved drop points to `resources/[wasteland]/wasteland_supplydrops/drop_points.txt` as a `points = { ... }` block for supplydrops.lua (gitignored).
+
 ## Supply drops: clear all points
 
 - `/supplydrop clearpoints` (admins) removes every drop point at once, to start a fresh list with `/supplydrop addpoint`.

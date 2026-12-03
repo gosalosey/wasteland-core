@@ -215,12 +215,26 @@ M = Wasteland.DefineModule({
             -- /supplydrop removepoint       remove the nearest point (50 m)
             -- /supplydrop points            how many, and the nearest
             -- /supplydrop clearpoints       remove every point (then add your own)
+            -- /supplydrop exportpoints      write them to drop_points.txt in this resource,
+            --                               as a points = { ... } block for supplydrops.lua
             RegisterCommand(M.config.adminCommand, function(source, args)
                 local src = tonumber(source) or 0
                 if src ~= 0 and not IsPlayerAceAllowed(tostring(src), M.config.adminAce) then return end
                 if not (M and M.active) then return end
                 local function say(msg) if src == 0 then print(msg) else notice(src, msg) end end
                 local sub = args[1]
+                if sub == 'exportpoints' then
+                    local list = points()
+                    local out = { '    points = {' }
+                    for _, q in ipairs(list) do
+                        out[#out + 1] = string.format("        { x = %.1f, y = %.1f, z = %.1f, label = '%s' },", q.x, q.y, q.z,
+                            (tostring(q.label or 'a drop zone'):gsub("[\\']", '')))
+                    end
+                    out[#out + 1] = '    },'
+                    SaveResourceFile(GetCurrentResourceName(), 'drop_points.txt', table.concat(out, '\n') .. '\n', -1)
+                    say(string.format('%d drop points written to resources/[wasteland]/%s/drop_points.txt', #list, GetCurrentResourceName()))
+                    return
+                end
                 if sub == 'clearpoints' then
                     local n = #points()
                     savePoints({})

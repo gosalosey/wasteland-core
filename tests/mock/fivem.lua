@@ -560,6 +560,14 @@ function Mock:buildEnv(r)
         return list and #list or 0
     end
     env.LoadResourceFile = function(res, path) return mock:readResourceFile(res, path) end
+    -- Saved files stay in memory (never written to disk); LoadResourceFile sees them.
+    env.SaveResourceFile = function(res, path, data)
+        local rr = mock.resources[res]
+        if not rr then return false end
+        rr.overrides = rr.overrides or {}
+        rr.overrides[path] = tostring(data)
+        return true
+    end
     env.GetConvar = function(k, def)
         local v = mock.convars[k]
         if v == nil then return def end

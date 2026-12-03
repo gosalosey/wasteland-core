@@ -17,3 +17,4 @@ github_token.txt
 
 # /coords output (admin)
 resources/[[]wasteland[]]/wasteland_admin/coords.txt
+resources/[[]wasteland[]]/wasteland_supplydrops/drop_points.txt

@@ -123,6 +123,10 @@ describe('supply drops (SDK example)', function()
         expect(note()).toContain('0 drop points (set in game)')
         server:command(id, 'supplydrop addpoint field'); server:advance(100)
         expect(note()).toContain('(1 points)')
+        server:command(id, 'supplydrop exportpoints'); server:advance(100)
+        expect(note()).toContain('1 drop points written to')
+        local txt = server.resources['wasteland_supplydrops'].overrides['drop_points.txt']
+        expect(txt).toContain("{ x = 500.0, y = 500.0, z = 30.0, label = 'field' },")
         server.aces[id .. '|wasteland.admin'] = nil
         server.players[id].coords = { x = 101.0, y = 100.0, z = 30.0 }
     end)
