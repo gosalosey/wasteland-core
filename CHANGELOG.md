@@ -1,5 +1,9 @@
 # Changelog
 
+## Convoy moved to Rex's Diner
+
+- Act II (The Company): the convoy steps (visit, 10 turned guards, the document case, the manifest) moved from the Yellow Jack, now a safe camp where zombies cannot spawn, to Rex's Diner on Route 68. Hollis's line and its voice recording say Rex's Diner.
+
 ## LAZARUS sample reachable
 
 - The Lazarus File: the last LAZARUS sample and the dictaphone now sit on the ledge in the Humane Labs garage (spots placed by hand). Hand-placed story items find the surface just under their spot, so they rest on the ledge, not on the roof.

@@ -244,32 +244,32 @@ return {
                     lines = {
                         { who = 'hollis', text = 'Our medic is gone. Took the serum notes with her. Last anyone saw, she was riding in a black truck with company plates.', ifFlag = 'shared' },
                         { who = 'hollis', text = 'Remember Crane? His people have been buying up every scrap of medicine in the valley. Paying in ammo. Nobody says no.', ifFlag = 'sold' },
-                        { who = 'hollis', text = 'Three black trucks went past on Route 68 last night. They stopped at the Yellow Jack. Only two drove off.' },
+                        { who = 'hollis', text = 'Three black trucks went past on Route 68 last night. They stopped at Rex\'s Diner. Only two drove off.' },
                         { who = 'hollis', text = 'Whatever they are hauling, I want to know. Go look. Quietly, if you can manage quiet.' },
                     },
                     choices = {
-                        { id = 'go', text = 'I\'ll check the Yellow Jack.' },
+                        { id = 'go', text = 'I\'ll check Rex\'s Diner.' },
                     },
                 },
-                journal = 'A company convoy stopped at the Yellow Jack Inn on Route 68. One truck never left.' },
+                journal = 'A company convoy stopped at Rex\'s Diner on Route 68. One truck never left.' },
 
             -- 2 ---------------------------------------------------------
-            { id = 'yellow_jack', type = 'visit', title = 'The Yellow Jack',
-                objective = 'Go to the Yellow Jack Inn on Route 68.',
-                coords = { x = 1985.6, y = 3053.5, z = 47.2 }, radius = 35,
+            { id = 'yellow_jack', type = 'visit', title = 'Rex\'s Diner',
+                objective = 'Go to Rex\'s Diner on Route 68.',
+                coords = { x = 2560.0, y = 2590.0, z = 38.0 }, radius = 35,
                 arrive = 'One truck, doors open, engine cold. Drag marks lead into the car park. The guards did not get far.',
-                journal = 'The truck at the Yellow Jack was abandoned. Its guards had turned.' },
+                journal = 'The truck at Rex\'s Diner was abandoned. Its guards had turned.' },
 
             -- 3 ---------------------------------------------------------
             { id = 'guards', type = 'kill', title = 'Company men',
-                objective = 'Put down the turned convoy guards around the Yellow Jack.',
-                count = 10, near = { x = 1985.6, y = 3053.5, z = 47.2, radius = 90 }, placeLabel = 'the Yellow Jack',
+                objective = 'Put down the turned convoy guards around Rex\'s Diner.',
+                count = 10, near = { x = 2560.0, y = 2590.0, z = 38.0, radius = 90 }, placeLabel = 'Rex\'s Diner',
                 journal = 'The guards wore company patches. Under them, bite marks.' },
 
             -- 4 ---------------------------------------------------------
             { id = 'manifest', type = 'collect', title = 'The manifest',
                 objective = 'Search the abandoned truck for its paperwork.',
-                coords = { x = 1991.0, y = 3049.0, z = 47.2 }, prop = 'prop_ld_case_01', label = 'Take the document case',
+                coords = { x = 2566.0, y = 2596.0, z = 38.0 }, prop = 'prop_ld_case_01', label = 'Take the document case',
                 item = 'story_manifest',
                 found = 'A document case, still locked to a dead man\'s wrist. You did not need the wrist.',
                 journal = 'You took the convoy\'s document case.' },
@@ -277,7 +277,7 @@ return {
             -- 5 ---------------------------------------------------------
             { id = 'manifest_read', type = 'read', title = 'Cargo: L-10',
                 objective = 'Read the convoy manifest.',
-                coords = { x = 1993.0, y = 3051.5, z = 47.2 }, prop = 'prop_notepod_01', label = 'Read the manifest',
+                coords = { x = 2568.0, y = 2598.5, z = 38.0 }, prop = 'prop_notepod_01', label = 'Read the manifest',
                 note = {
                     title = 'Halcyon Biotech, transport manifest #4471',
                     text = 'Origin: Humane Labs (cold store, recovered).\n'
