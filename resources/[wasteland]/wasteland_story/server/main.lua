@@ -52,7 +52,7 @@ local function placed(cfgCoords, at)
     return cfgCoords
 end
 
-local function save(cid) if data[cid] then players():SetCharacterData(cid, DATA_KEY, { acts = data[cid].acts }) end end
+local function save(cid) if data[cid] then players():SetCharacterData(cid, DATA_KEY, { acts = data[cid].acts, rewarded = data[cid].rewarded }) end end
 
 local function itemLabel(name)
     local d = inv():GetItemDefinition(name)
@@ -174,6 +174,43 @@ local function clearFinished(cid)
     end
 end
 
+-- The whole story done: a reward crate (once per character). Pockets full:
+-- tried again at the next login.
+local function allDone(cid)
+    local d = data[cid]
+    if not d then return false end
+    for _, a in ipairs(acts()) do
+        local st = d.acts[a.id]
+        if not st or st.step ~= nil then return false end
+    end
+    return true
+end
+
+local function giveReward(cid)
+    local r, d, src = M.config.reward, data[cid], online[cid]
+    if not (r and r.item and d and src) or d.rewarded or not allDone(cid) then return end
+    if inv():AddItem(src, r.item, 1) then
+        d.rewarded = true
+        save(cid)
+        notice(src, 'Story complete! You got a ' .. itemLabel(r.item) .. '. Open it from your inventory.')
+    else
+        notice(src, 'Story complete! Make room in your pockets for your reward (you get it at your next login).')
+    end
+end
+
+-- Opening the crate: everything in `reward.contents`, or nothing if it does not fit.
+local function useRewardCrate(src)
+    local given = {}
+    for _, it in ipairs(M.config.reward.contents or {}) do
+        if inv():AddItem(src, it.name, it.count) then given[#given + 1] = it
+        else
+            for _, g in ipairs(given) do inv():RemoveItem(src, g.name, g.count) end
+            return false, 'Make room in your pockets first.'
+        end
+    end
+    return 1, 'You open the crate: water, food and medical supplies. Thanks for everything, survivor.'   -- one crate used up
+end
+
 -- A step is done: log it, move on, tell the player. The last step of an
 -- act shows the ending; the next act starts a little later.
 local function complete(cid, gotoId)
@@ -185,7 +222,7 @@ local function complete(cid, gotoId)
     save(cid)
     local src = online[cid]
     local actDone = st.step == nil
-    if actDone then clearFinished(cid) end
+    if actDone then clearFinished(cid); giveReward(cid) end
     if src then
         local nextStep = Rules.current(a, st)
         TriggerClientEvent('wasteland:story:client:stepDone', src, { title = step.title, next = nextStep and nextStep.title or nil,
@@ -433,7 +470,7 @@ local function load(src, cid)
     if type(saved) == 'table' and saved.acts == nil and (saved.step ~= nil or saved.log ~= nil) then
         saved = { acts = { act1 = saved } }
     end
-    local d = { acts = {} }
+    local d = { acts = {}, rewarded = type(saved) == 'table' and saved.rewarded == true or nil }
     for _, a in ipairs(acts()) do
         local st = type(saved) == 'table' and type(saved.acts) == 'table' and saved.acts[a.id]
         if st then d.acts[a.id] = Rules.clean(a, st) end
@@ -443,7 +480,7 @@ local function load(src, cid)
     save(cid)
     send(cid)
     -- story items left over from acts finished before (once the pockets are loaded)
-    Citizen.SetTimeout(5000, function() if data[cid] == d then clearFinished(cid) end end)
+    Citizen.SetTimeout(5000, function() if data[cid] == d then clearFinished(cid); giveReward(cid) end end)
 end
 
 AddEventHandler('wasteland:players:characterLoaded', function(src, character)
@@ -484,6 +521,13 @@ M = Wasteland.DefineModule({
             groupRange = { type = 'number', default = 120, min = 0, max = 5000 },
             acts = { type = 'any' },
             act = { type = 'any', description = 'One act (older story.lua); use acts' },
+            reward = { type = 'table', nullable = true, description = 'Given once when every act is done: an item that opens into contents', fields = {
+                item = { type = 'string', required = true, pattern = '^[%w_]+$' },
+                contents = { type = 'array', default = {}, items = { type = 'table', fields = {
+                    name = { type = 'string', required = true, pattern = '^[%w_]+$' },
+                    count = { type = 'integer', default = 1, min = 1, max = 1000 },
+                } } },
+            } },
         } },
     },
     onInit = function(mod)
@@ -505,6 +549,14 @@ M = Wasteland.DefineModule({
             if #errs > 0 then return false, 'story.lua act ' .. tostring(a.id or i) .. ': ' .. table.concat(errs, '; ') end
         end
         if inv():GetItemDefinition('lazarus_serum') then inv():RegisterUsable('lazarus_serum', useSerum) end
+        local r = M.config.reward
+        if r then
+            if not inv():GetItemDefinition(r.item) then return false, 'story.lua reward: unknown item ' .. r.item end
+            for _, it in ipairs(r.contents) do
+                if not inv():GetItemDefinition(it.name) then return false, 'story.lua reward: unknown item ' .. it.name end
+            end
+            inv():RegisterUsable(r.item, useRewardCrate)
+        end
         data, online, defending, outSince, lastTalk = {}, {}, {}, {}, {}
         if M.config.enabled then
             for _, c in ipairs(players():GetOnlineCharacters()) do

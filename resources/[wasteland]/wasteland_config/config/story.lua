@@ -29,6 +29,19 @@
 return {
     enabled = true,
     groupRange = 120,          -- group members this close share kills / defending
+    -- Finishing the whole story (every act) gives this item once; using it
+    -- opens it into `contents` (needs room in the pockets).
+    reward = {
+        item = 'survivor_crate',
+        contents = {
+            { name = 'water_bottle', count = 4 },
+            { name = 'mre_beef', count = 3 },
+            { name = 'canned_beans', count = 3 },
+            { name = 'soda_can', count = 2 },
+            { name = 'bandage', count = 3 },
+            { name = 'painkillers', count = 1 },
+        },
+    },
     -- Acts are played in order: Act II starts when Act I is done. Flags (the
     -- choices you made) carry over, so later acts can react to them.
     acts = {

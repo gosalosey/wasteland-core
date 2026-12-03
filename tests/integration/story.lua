@@ -169,6 +169,17 @@ describe('story: Patient Zero, act I', function()
         expect(last('wasteland:story:client:stepDone').args[1].ending.title).toBe('Every Channel')
         expect(state().done).toBe(true)   -- every act done: the tracker goes
         expect(count('story_manifest')).toBe(0)   -- leftover story items are taken back
+        expect(count('survivor_crate')).toBe(1)   -- the whole story done: the reward crate
+        local water = count('water_bottle')
+        server:advance(100)
+        local crate, invId
+        for _, i in ipairs(last('wasteland:inventory:client:sync').args[1].inventories) do
+            for _, s in ipairs(i.items) do if s.name == 'survivor_crate' then crate, invId = s, i.id end end
+        end
+        server:clientEvent(id, 'wasteland:inventory:server:use', crate.uid, invId); server:advance(200)
+        expect(count('survivor_crate')).toBe(0)
+        expect(count('water_bottle')).toBe(water + 4)
+        expect(count('mre_beef') >= 3).toBe(true)
     end)
 
     it('the journal tells both acts, with what you chose and the endings', function()

@@ -297,6 +297,8 @@ return {
             description = 'Humane Labs, cold store access.' },
         story_lazarus_sample = { label = 'LAZARUS sample', image = 'bdsample', category = 'misc', width = 1, height = 1, weight = 0.05, stack = 1,
             description = 'One vial, frost on the glass. L-9 / FINAL / CURE?' },
+        survivor_crate = { label = "Survivor's supply crate", image = 'box-green', category = 'misc', width = 2, height = 2, weight = 3.0, stack = 1,
+            description = 'From Hollis and the camps, for everything you did. Use it to open: water, food and medical supplies.' },
         story_manifest = { label = 'Convoy document case', image = 'original_case', category = 'misc', width = 2, height = 1, weight = 1.0, stack = 1,
             description = 'Halcyon Biotech, transport manifest #4471.' },
         lazarus_serum = { label = 'Lazarus serum', image = 'adrenaline', category = 'medical', width = 1, height = 1, weight = 0.05, stack = 5,

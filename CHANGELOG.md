@@ -1,5 +1,10 @@
 # Changelog
 
+## Story reward crate
+
+- Finishing the whole story gives a Survivor's supply crate (once per character). Use it in the inventory to open it: 4 water, 3 MRE, 3 beans, 2 soda, 3 bandages, 1 painkillers (story.lua `reward`). Full pockets: the crate comes at the next login; opening needs room for everything. Characters who already finished get it at their next login.
+- New item `survivor_crate` (inventory.lua).
+
 ## Leftover story items cleared
 
 - When a story act ends, its leftover story items (convoy document case, keycard, ...) are taken out of your pockets. Characters who already finished an act lose them the next time they log in. Items an unfinished act still needs are kept.
