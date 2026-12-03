@@ -34,9 +34,14 @@ return {
     },
 
     points = {
-        { x = 2135.0, y = 4782.0, z = 40.9, label = 'the Grapeseed airstrip' },
-        { x = 1360.0, y = 3140.0, z = 40.4, label = 'the Grand Senora desert' },
-        { x = -1120.0, y = 4920.0, z = 218.0, label = 'the Altruist hills' },
-        { x = 2550.0, y = 2600.0, z = 37.9, label = 'the quarry road' },
+        { x = 195.5, y = 6618.7, z = 31.8, label = 'paletogas' },
+        { x = -2145.8, y = 3089.6, z = 32.5, label = 'airstrip1' },
+        { x = 1704.3, y = 3879.6, z = 34.6, label = 'sandyrandom' },
+        { x = 2899.2, y = 2724.3, z = 71.8, label = 'quarry' },
+        { x = 1158.6, y = -826.5, z = 55.2, label = 'random2' },
+        { x = -1405.3, y = -71.0, z = 52.9, label = 'random3' },
+        { x = -1050.5, y = -2576.3, z = 13.9, label = 'random4' },
+        { x = 1093.9, y = -3172.1, z = 6.0, label = 'random5' },
+        { x = 451.9, y = -1623.1, z = 29.1, label = 'random6' },
     },
 }

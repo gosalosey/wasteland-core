@@ -1,5 +1,9 @@
 # Changelog
 
+## Supply drop points
+
+- supplydrops.lua: 9 drop points set and checked in game (Paleto gas station, west airstrip, Sandy Shores, the quarry, and five across Los Santos).
+
 ## Supply drops: export points
 
 - `/supplydrop exportpoints` (admins) writes the saved drop points to `resources/[wasteland]/wasteland_supplydrops/drop_points.txt` as a `points = { ... }` block for supplydrops.lua (gitignored).
