@@ -520,7 +520,7 @@ local function scaleEntity(obj, s)
 end
 
 -- Walls drawn a little taller (cfg.placement.wallStretch metres more at the
--- top and at the bottom) to hide the seams against ceilings and foundations.
+-- top) to hide the seam under ceilings.
 -- The look only: collision and snapping stay the model's own.
 local function stretchWall(obj, pieceKey)
     local e = cfg.placement.wallStretch or 0.0
@@ -528,8 +528,10 @@ local function stretchWall(obj, pieceKey)
     if e <= 0 or not conf or not (WALL_LIKE[pieceKey] or WALL_LIKE[conf.family or '']) or not DoesEntityExist(obj) then return end
     local d = GetModelDims(GetHashKey(conf.model))
     if d.size.z < 0.5 then return end
-    local s = (d.size.z + 2.0 * e) / d.size.z
-    local shift = d.min.z - e - s * d.min.z -- keeps the stretch even at both ends
+    -- upward only: stretched down, the wall's outer face would lie on the
+    -- foundation's side face and the two flicker (z-fighting)
+    local s = (d.size.z + e) / d.size.z
+    local shift = d.min.z - s * d.min.z -- the bottom stays where it was
     local forward, right, up, at = GetEntityMatrix(obj)
     at = at + up * shift
     SetEntityMatrix(obj, forward.x, forward.y, forward.z, right.x, right.y, right.z,

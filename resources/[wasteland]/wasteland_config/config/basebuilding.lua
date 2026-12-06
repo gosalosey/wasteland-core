@@ -93,9 +93,8 @@ return {
         -- no gap. false: outside the edge, as before.
         wallsInset = true,
         -- Walls, doorways, window frames and half walls are drawn this many metres
-        -- taller at the top AND the bottom, to hide seams against ceilings and
-        -- foundations (the look only; 0 = off).
-        wallStretch = 0.08,
+        -- taller at the top, to hide the seam under ceilings (the look only; 0 = off).
+        wallStretch = 0.12,
     },
 
     categoryOrder = { 'structure', 'door', 'garage', 'defense', 'stash', 'furniture', 'power', 'cupboard' },
