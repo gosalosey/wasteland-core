@@ -13,6 +13,8 @@ describe('base building rules', function()
         expect(chains).toBe(4)
         expect(r.door[1].anchor).toBe('doorway'); expect(r.door[1].mode).toBe('exact')
         expect(r.ceiling[1].mode).toBe('top')
+        local above = r.ceiling[#r.ceiling]
+        expect(above.anchor).toBe('foundation'); expect(above.mode).toBe('above')
     end)
 
     it('more floors: a ladder hatch snaps like a ceiling; stairs stand on foundations and ceilings', function()

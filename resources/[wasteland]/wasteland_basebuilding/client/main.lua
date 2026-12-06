@@ -211,6 +211,18 @@ local function GetSnapCandidates(pieceKey, overlap, opts)
                     local localOffset = vector3(0.0, 0.0, dims.max.z - overlap)
                     candidates[#candidates + 1] = { coords = data.coords + RotateOffset(localOffset, data.heading), heading = data.heading, priority = 1 }
                 end
+            elseif mode == 'above' then
+                -- a ceiling over a foundation, at the height a ceiling has on its walls
+                local wallKey = cfg.pieces.wall and 'wall' or nil
+                if wallKey then
+                    local wallHash = GetHashKey(cfg.pieces[wallKey].model)
+                    CacheModelDims(wallHash)
+                    local w = GetModelDims(wallHash)
+                    local centre = vector3((dims.min.x + dims.max.x) / 2.0 - (newDims.min.x + newDims.max.x) / 2.0,
+                        (dims.min.y + dims.max.y) / 2.0 - (newDims.min.y + newDims.max.y) / 2.0,
+                        dims.max.z + (-w.min.z) + w.max.z - overlap)
+                    candidates[#candidates + 1] = { coords = data.coords + RotateOffset(centre, data.heading), heading = data.heading, priority = 0, exact = true }
+                end
             elseif mode == 'exact' then
                 local centerOffset = vector3((newDims.min.x + newDims.max.x) / 2.0, 0.0, 0.0)
                 candidates[#candidates + 1] = { coords = data.coords - RotateOffset(centerOffset, data.heading), heading = data.heading, priority = 1 }
@@ -1118,7 +1130,7 @@ StartPlacement = function(pieceKey, moveId, moveCupboard)
                     local key = ('%.2f,%.2f,%.2f'):format(best.coords.x, best.coords.y, best.coords.z)
                     if key ~= lastKey then
                         heading, heightOffset, lastKey, nudge = best.heading, 0.0, key, vector3(0.0, 0.0, 0.0)
-                        fill = GapFill(pieceKey, best.coords, best.heading, ghost)
+                        fill = best.exact and vector3(0.0, 0.0, 0.0) or GapFill(pieceKey, best.coords, best.heading, ghost)
                     end
                     placeCoords = vector3(best.coords.x + fill.x + nudge.x, best.coords.y + fill.y + nudge.y, best.coords.z + fill.z + heightOffset)
                     didSnap = true

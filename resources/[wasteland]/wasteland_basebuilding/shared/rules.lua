@@ -26,6 +26,9 @@ function Rules.snapRules()
     r.ramp = { { anchor = 'foundation', mode = 'edge' } }
     r.ceiling = { { anchor = 'frame', mode = 'top' }, { anchor = 'ceiling', mode = 'edge' } }
     for _, piece in ipairs(WALL_LIKE) do r.ceiling[#r.ceiling + 1] = { anchor = piece, mode = 'top' } end
+    -- Straight over a foundation at wall-top height: same footprint, so ceilings
+    -- meet each other and the wall tops with no gap (wins over the other spots).
+    r.ceiling[#r.ceiling + 1] = { anchor = 'foundation', mode = 'above' }
     -- A ceiling with a ladder hatch snaps like a ceiling; stairs stand on a
     -- foundation or on a ceiling (one floor up).
     r.hatch = {}
