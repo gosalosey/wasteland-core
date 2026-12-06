@@ -40,6 +40,8 @@
         const d = st.data;
         st.root.innerHTML = '';
         const list = h('div', { class: 'wcr-list' });
+        // Remember the scroll spot: crafting closes this screen and opens it again with the result.
+        list.addEventListener('scroll', () => { window.__wcrScroll = list.scrollTop; });
         (d.recipes || []).forEach((r) => {
             const ok = canCraft(r);
             const needs = h('div', { class: 'wcr-needs' });
@@ -79,6 +81,7 @@
                 ? d.unknown + ' more recipe' + (d.unknown === 1 ? '' : 's') + ' to learn: find blueprints while looting and use them.'
                 : 'You know every recipe.' }),
             h('div', { class: 'wl-hint wcr-foot', text: 'K or Esc closes' })));
+        list.scrollTop = window.__wcrScroll || 0;
     }
 
     function onKey(e) { if (e.key === 'Escape' || e.key === 'k' || e.key === 'K') st.api.post('close'); }
