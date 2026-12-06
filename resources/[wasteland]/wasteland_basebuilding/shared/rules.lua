@@ -110,4 +110,17 @@ function Rules.costText(cost, labelOf)
     return table.concat(parts, ', ')
 end
 
+-- A piece of the same kind (family) already standing at about this spot?
+-- Two identical models in one place flicker (z-fighting) -> the existing one.
+function Rules.duplicateAt(props, pieces, key, coords, within)
+    local conf = pieces[key]
+    local family = conf and (conf.family or key) or key
+    within = within or 0.3
+    for _, p in pairs(props) do
+        local pc = pieces[p.piece]
+        if (pc and (pc.family or p.piece) or p.piece) == family and dist(p.coords, coords) < within then return p end
+    end
+    return nil
+end
+
 return Rules

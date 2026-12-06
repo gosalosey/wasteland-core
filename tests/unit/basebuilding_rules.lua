@@ -25,6 +25,14 @@ describe('base building rules', function()
         expect(r.stairs[2].anchor).toBe('ceiling'); expect(r.stairs[2].mode).toBe('top')
     end)
 
+    it('a second piece of the same kind in the same spot is found (it would flicker)', function()
+        local pieces = { foundation = {}, foundation_stone = { family = 'foundation' }, wall = {} }
+        local props = { { id = 1, piece = 'foundation_stone', coords = { x = 0, y = 0, z = 0 } } }
+        expect(Rules.duplicateAt(props, pieces, 'foundation', { x = 0.1, y = 0, z = 0 }).id).toBe(1)
+        expect(Rules.duplicateAt(props, pieces, 'foundation', { x = 4, y = 0, z = 0 }) == nil).toBe(true)
+        expect(Rules.duplicateAt(props, pieces, 'wall', { x = 0, y = 0, z = 0 }) == nil).toBe(true)
+    end)
+
     it('the nearest cupboard covering a point', function()
         local list = { { id = 1, coords = { x = 0, y = 0, z = 0 }, radius = 40 }, { id = 2, coords = { x = 60, y = 0, z = 0 }, radius = 40 } }
         expect(Rules.covering(list, { x = 35, y = 0, z = 0 }).id).toBe(2)

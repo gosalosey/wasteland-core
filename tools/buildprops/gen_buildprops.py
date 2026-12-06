@@ -576,18 +576,18 @@ def foundation(mat, seed):
         # skirting boards round the sides and corner posts
         for sgn in (-1, 1):
             out += box(-h2, sgn * h2 - (0.05 if sgn > 0 else 0), -DEEP, h2, sgn * h2 + (0.05 if sgn < 0 else 0), 0.85, WOOD)
-            out += box(sgn * h2 - (0.05 if sgn > 0 else 0), -h2, -DEEP, sgn * h2 + (0.05 if sgn < 0 else 0), h2, 0.85, WOOD)
-        for cx in (-h2, h2 - 0.18):
-            for cy in (-h2, h2 - 0.18):
+            out += box(sgn * h2 - (0.05 if sgn > 0 else 0), -h2 + 0.05, -DEEP, sgn * h2 + (0.05 if sgn < 0 else 0), h2 - 0.05, 0.85, WOOD)  # between the other two: no shared faces
+        for cx in (-h2 - 0.012, h2 - 0.168):  # posts stand 1 cm proud of the boards (no flicker)
+            for cy in (-h2 - 0.012, h2 - 0.168):
                 out += box(cx, cy, -DEEP, cx + 0.18, cy + 0.18, 0.9, BEAM)
     elif mat == 'metal':
         out += box(-h2 + 0.06, -h2 + 0.06, -DEEP, h2 - 0.06, h2 - 0.06, 0.92, DARK)
         out += box(-h2, -h2, 0.92, h2, h2, 1.0, DARK)  # floor plate
         for sgn in (-1, 1):
             out += box(-h2, sgn * h2 - (0.06 if sgn > 0 else 0), -DEEP, h2, sgn * h2 + (0.06 if sgn < 0 else 0), 0.9, METAL)
-            out += box(sgn * h2 - (0.06 if sgn > 0 else 0), -h2, -DEEP, sgn * h2 + (0.06 if sgn < 0 else 0), h2, 0.9, METAL)
-        for cx in (-h2, h2 - 0.14):
-            for cy in (-h2, h2 - 0.14):
+            out += box(sgn * h2 - (0.06 if sgn > 0 else 0), -h2 + 0.06, -DEEP, sgn * h2 + (0.06 if sgn < 0 else 0), h2 - 0.06, 0.9, METAL)
+        for cx in (-h2 - 0.012, h2 - 0.128):
+            for cy in (-h2 - 0.012, h2 - 0.128):
                 out += box(cx, cy, -DEEP, cx + 0.14, cy + 0.14, 1.0, DARK)
         for i in range(-3, 4):  # welded seams on the plate
             out += box(i * 0.55 - 0.015, -h2 + 0.1, 1.0, i * 0.55 + 0.015, h2 - 0.1, 1.006, DARK)
@@ -599,7 +599,7 @@ def foundation(mat, seed):
                 out += box(x0 + 0.01, y0 + 0.01, 0.9, x0 + 0.99, y0 + 0.99, 1.0 - rnd.uniform(0, 0.025), STONE)
         for sgn in (-1, 1):
             out += box(-h2, sgn * h2 - (0.04 if sgn > 0 else 0), -DEEP, h2, sgn * h2 + (0.04 if sgn < 0 else 0), 0.9, STONE)
-            out += box(sgn * h2 - (0.04 if sgn > 0 else 0), -h2, -DEEP, sgn * h2 + (0.04 if sgn < 0 else 0), h2, 0.9, STONE)
+            out += box(sgn * h2 - (0.04 if sgn > 0 else 0), -h2 + 0.04, -DEEP, sgn * h2 + (0.04 if sgn < 0 else 0), h2 - 0.04, 0.9, STONE)
     return out
 
 def ceiling(mat, seed):

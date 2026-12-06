@@ -351,6 +351,10 @@ local function placeProp(src, key, x, y, z, heading)
         cupboard = c
     end
 
+    if piece.category ~= 'cupboard' and Rules.duplicateAt(props, M.config.pieces, key, coords, 0.3) then
+        notice(src, 'There is already one of those right there.'); return
+    end
+
     local why = missingText(piece.cost, src)
     if why then notice(src, why); return end
     if not pay(src, piece.cost) then notice(src, 'You do not have the materials.'); return end
