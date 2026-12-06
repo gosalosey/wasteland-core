@@ -519,6 +519,23 @@ local function scaleEntity(obj, s)
         up.x * s, up.y * s, up.z * s, at.x, at.y, at.z)
 end
 
+-- Walls drawn a little taller (cfg.placement.wallStretch metres more at the
+-- top and at the bottom) to hide the seams against ceilings and foundations.
+-- The look only: collision and snapping stay the model's own.
+local function stretchWall(obj, pieceKey)
+    local e = cfg.placement.wallStretch or 0.0
+    local conf = cfg.pieces[pieceKey]
+    if e <= 0 or not conf or not (WALL_LIKE[pieceKey] or WALL_LIKE[conf.family or '']) or not DoesEntityExist(obj) then return end
+    local d = GetModelDims(GetHashKey(conf.model))
+    if d.size.z < 0.5 then return end
+    local s = (d.size.z + 2.0 * e) / d.size.z
+    local shift = d.min.z - e - s * d.min.z -- keeps the stretch even at both ends
+    local forward, right, up, at = GetEntityMatrix(obj)
+    at = at + up * shift
+    SetEntityMatrix(obj, forward.x, forward.y, forward.z, right.x, right.y, right.z,
+        up.x * s, up.y * s, up.z * s, at.x, at.y, at.z)
+end
+
 local function spawnObject(model, coords, heading)
     local hash = GetHashKey(model)
     if not RequestModelHash(hash) then return nil end
@@ -577,6 +594,7 @@ local function SpawnProp(id)
     if not obj then return end
     local scaled = cfg.pieces[data.piece] and cfg.pieces[data.piece].scale
     if scaled then scaleEntity(obj, scaled) end
+    stretchWall(obj, data.piece)
     spawnedProps[id] = { obj = obj, targets = addTargets(obj, id, false) }
     propOfEntity[obj] = id
 end
@@ -1144,6 +1162,7 @@ StartPlacement = function(pieceKey, moveId, moveCupboard)
             SetEntityCoordsNoOffset(ghost, placeCoords.x, placeCoords.y, placeCoords.z, false, false, false)
             SetEntityHeading(ghost, heading)
             if piece.scale then scaleEntity(ghost, piece.scale) end
+            stretchWall(ghost, pieceKey)
             local rampHelp = pieceKey == 'ramp' and ('~n~R: %s   Q: %s'):format(rampOpts.rampFlip and 'facing down' or 'facing up',
                 rampOpts.rampLevel == 'top' and 'on top of the foundation' or 'up onto the foundation') or ''
             help(('%s%s~n~~INPUT_CONTEXT~ place   ~INPUT_FRONTEND_RRIGHT~ cancel~n~Wheel: turn 45   Arrows: move   Ctrl+arrows: fine move~n~Shift+Left/Right: turn freely   Shift+Up/Down or Shift+wheel: height   Tab: snapping %s~n~Ctrl+wheel: close gaps (%.2f)%s'):format(
