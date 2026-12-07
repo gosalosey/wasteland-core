@@ -10,7 +10,8 @@
 --   temperature         body temperature in degrees C (37 = normal)
 --   dead                boolean
 -- }
--- env = { ambient = degrees C, wetness = 0..100 (or wet = boolean: fully wet), warmth = degrees C of worn insulation }
+-- env = { ambient = degrees C, wetness = 0..100 (or wet = boolean: fully wet), warmth = degrees C of worn insulation,
+--         fire = degrees C of radiant heat (a campfire near) }
 --   wetness: wet clothes feel colder, in proportion (temperature.wetPenalty at 100)
 
 WLS = WLS or {}
@@ -37,10 +38,11 @@ function Model.targetTemperature(cfg, env)
     local t = cfg.temperature
     local wet = env.wetness
     if wet == nil then wet = env.wet and 100 or 0 end
-    local feels = (env.ambient or 20) + (env.warmth or 0) - t.wetPenalty * clamp(wet, 0, 100) / 100
+    local fire = env.fire or 0 -- radiant heat (a campfire): counts fully, unlike clothes in the heat
+    local feels = (env.ambient or 20) + fire + (env.warmth or 0) - t.wetPenalty * clamp(wet, 0, 100) / 100
     -- in the heat clothes count less (they still make it worse: a coat in the desert)
     if feels > t.comfortHigh and t.clothingInHeat then
-        feels = math.max(t.comfortHigh, (env.ambient or 20) + (env.warmth or 0) * t.clothingInHeat - t.wetPenalty * clamp(wet, 0, 100) / 100)
+        feels = math.max(t.comfortHigh, (env.ambient or 20) + fire + (env.warmth or 0) * t.clothingInHeat - t.wetPenalty * clamp(wet, 0, 100) / 100)
     end
     local target = t.normal
     if feels < t.comfortLow then
@@ -154,7 +156,14 @@ function Model.consume(state, effect)
     if effect.infection then state.infection = clamp(state.infection + effect.infection, 0, 100) end
     if effect.treatmentMinutes then state.treatment = math.max(state.treatment, effect.treatmentMinutes * 60) end
     if effect.stopBleeding then state.bleeding = math.max(0, state.bleeding - effect.stopBleeding) end
-    if effect.temperature then state.temperature = state.temperature + effect.temperature end
+    if effect.temperature then
+        if effect.temperature < 0 then
+            -- cooling (water): only takes away heat, never chills you below normal
+            if state.temperature > 37.0 then state.temperature = math.max(37.0, state.temperature + effect.temperature) end
+        else
+            state.temperature = state.temperature + effect.temperature
+        end
+    end
     return effect.health or 0
 end
 

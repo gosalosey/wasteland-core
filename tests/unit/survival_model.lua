@@ -82,7 +82,7 @@ end)
 
 describe('body temperature', function()
     it('stays normal in comfortable weather with ordinary clothes', function()
-        local target = Model.targetTemperature(cfg, { ambient = 15, warmth = 6 })
+        local target = Model.targetTemperature(cfg, { ambient = 20, warmth = 6 })
         expect(target).toBe(37.0)
     end)
     it('gets colder when cold, wet and underdressed; clothes help', function()

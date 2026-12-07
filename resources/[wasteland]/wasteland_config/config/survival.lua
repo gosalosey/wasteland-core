@@ -61,10 +61,11 @@ return {
     temperature = {
         enabled = true,
         normal = 37.0,
-        comfortLow = 15, comfortHigh = 34, -- "feels like" range with no change
+        comfortLow = 24, comfortHigh = 36, -- "feels like" range with no change (dressed in mild weather)
         wetPenalty = 15,                   -- soaked clothes (100% wet) feel this much colder; half wet = half
-        coldFactor = 0.2, heatFactor = 0.15, -- how far the body drifts per degree outside comfort
+        coldFactor = 0.1, heatFactor = 0.15, -- how far the body drifts per degree outside comfort
         changePerMinute = 0.3,             -- degrees the body moves per minute at most (gradual)
+        units = 'F',                       -- shown to players: 'F' (Fahrenheit) or 'C'. These settings stay in C.
         clothingInHeat = 0.5,              -- in the heat clothes count this much (a coat in the desert still hurts)
         hypothermia = 34.0, hyperthermia = 39.0, -- damage from here
         coldDamagePerMinute = 2, heatDamagePerMinute = 1,
@@ -152,7 +153,7 @@ return {
     -- temperature (degrees), animation ('eat' | 'drink' | 'treat'), message,
     -- prop (game model held in the hand while using it; an unknown model is skipped).
     consumables = {
-        water_bottle = { thirst = 45, animation = 'drink', prop = 'prop_ld_flow_bottle' },
+        water_bottle = { thirst = 45, temperature = -0.4, animation = 'drink', prop = 'prop_ld_flow_bottle' }, -- cools you a little when hot
         soda_can = { thirst = 25, hunger = 5, animation = 'drink', prop = 'prop_ecola_can' },
         canned_beans = { hunger = 35, thirst = -5, animation = 'eat', prop = 'prop_ecola_can' },
         canned_peaches = { hunger = 25, thirst = 10, animation = 'eat', prop = 'prop_ecola_can' },

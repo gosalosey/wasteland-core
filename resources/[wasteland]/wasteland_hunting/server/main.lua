@@ -323,10 +323,16 @@ end
 local function warmthAt(src)
     local me = playerCoords(src)
     if not me then return 0 end
+    -- radiant heat: full right next to the fire (1 m), a quarter at the edge
+    local c, best = M.config.campfire, 0
     for _, f in pairs(fires) do
-        if dist(me, f) <= M.config.campfire.warmthRadius then return M.config.campfire.warmth end
+        local d = dist(me, f)
+        if d <= c.warmthRadius then
+            local t = math.max(0, math.min(1, (d - 1) / math.max(0.1, c.warmthRadius - 1)))
+            best = math.max(best, c.warmth * (1 - 0.75 * t))
+        end
     end
-    return 0
+    return best
 end
 
 -------------------------------------------------------------------------------
@@ -518,8 +524,8 @@ M = Wasteland.DefineModule({
                 } } },
                 idleMinutes = { type = 'number', default = 15, min = 1, max = 600,
                     description = 'A fire with nobody within 30 m for this long goes out (back to its owner)' },
-                warmth = { type = 'number', default = 8, min = 0, max = 50 },
-                warmthRadius = { type = 'number', default = 5, min = 1, max = 30 },
+                warmth = { type = 'number', default = 16, min = 0, max = 50 },
+                warmthRadius = { type = 'number', default = 6, min = 1, max = 30 },
             } },
             cooking = { type = 'table', fields = {
                 seconds = { type = 'number', default = 5, min = 0.5, max = 120, description = 'Per piece' },

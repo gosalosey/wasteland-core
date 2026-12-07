@@ -65,16 +65,17 @@
             const t = s.temperature;
             const lim = s.limits || {};
             const st = lim.stages;
+            const deg = (c) => (lim.units === 'C' ? c.toFixed(1) + '°C' : (c * 9 / 5 + 32).toFixed(1) + '°F');
             // blue = cold, white = fine, orange = hot, red = dangerous
             let level = tempLevel(t);
             if (st) {
                 const danger = (lim.hypothermia && t <= lim.hypothermia) || (lim.hyperthermia && t >= lim.hyperthermia);
                 level = danger ? 'critical' : (t <= st.cold || t >= st.heat) ? 'low' : 'ok';
             }
-            all.push({ key: 'temp', label: 'Body ' + t.toFixed(1) + '°C', fill: clamp((t - TEMP_MIN) / (TEMP_MAX - TEMP_MIN) * 100), level: level,
+            all.push({ key: 'temp', label: 'Body ' + deg(t), fill: clamp((t - TEMP_MIN) / (TEMP_MAX - TEMP_MIN) * 100), level: level,
                 hot: level !== 'critical' && t >= (st ? st.slightHeat : 38.5),
                 cold: level !== 'critical' && t <= (st ? st.slightCold : 35.5),
-                title: 'Body ' + t.toFixed(1) + '°C' + (typeof s.ambient === 'number' ? ', air ' + Math.round(s.ambient) + '°C' : '')
+                title: 'Body ' + deg(t) + (typeof s.ambient === 'number' ? ', air ' + deg(s.ambient) : '')
                     + (s.zone ? ' (' + s.zone + ')' : '') });
         }
         // wet clothes (rain, swimming): only while it matters

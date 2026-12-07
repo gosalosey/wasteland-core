@@ -46,8 +46,8 @@ return {
         model = 'prop_beach_fire',
         needs = { { name = 'matches', count = 1 }, { name = 'firewood', count = 2 } },
         idleMinutes = 15,       -- nobody within 30 m this long: it goes out
-        warmth = 8,             -- degrees of warmth within warmthRadius
-        warmthRadius = 5,
+        warmth = 16,            -- degrees of heat right next to the fire (1 m); a quarter of it at warmthRadius
+        warmthRadius = 6,       -- metres the heat reaches (it also dries wet clothes)
     },
 
     cooking = {

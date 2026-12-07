@@ -116,8 +116,35 @@ describe('survival climate', function()
         local storm = target(CITY, { hour = 2, weather = 'THUNDER' }, 14, 100)
         expect(storm < st.slightCold).toBe(true)
         expect(storm > cfg.temperature.hypothermia).toBe(true)
+        -- clothes matter at night and in the desert, both ways
+        expect(target(CITY, { hour = 2 }, 0) < cfg.temperature.normal - 0.2).toBe(true)
+        expect(math.abs(target(DESERT, { hour = 4 }, 14) - cfg.temperature.normal) < 0.05).toBe(true)
+        expect(target(DESERT, { hour = 15 }, 0) < target(DESERT, { hour = 15 }, 14)).toBe(true)
+        -- rain: dry clothes keep you fine; soaked through on a rainy day you start to shiver
+        expect(target(CITY, { hour = 12, weather = 'RAIN' }, 14, 0)).toBe(cfg.temperature.normal)
+        expect(target(CITY, { hour = 12, weather = 'RAIN' }, 14, 100) <= st.slightCold).toBe(true)
+        expect(target(CITY, { hour = 12, weather = 'RAIN' }, 14, 100) > st.cold).toBe(true)
         -- the desert night undressed is cold
         expect(target(DESERT, { hour = 4 }, 0) <= st.slightCold).toBe(true)
+    end)
+
+    it('a campfire warms a cold, wet player back up; its heat is not halved like clothes in the heat', function()
+        local cold = Model.targetTemperature(cfg, { ambient = 5, warmth = 14, wetness = 100 })
+        local byFire = Model.targetTemperature(cfg, { ambient = 5, warmth = 14, wetness = 100, fire = 16 })
+        expect(cold < cfg.temperature.normal).toBe(true)
+        expect(byFire > cold + 1).toBe(true)
+        local hot = Model.targetTemperature(cfg, { ambient = 34, warmth = 14 })
+        local hotFire = Model.targetTemperature(cfg, { ambient = 34, warmth = 14, fire = 16 })
+        expect(hotFire > hot + 1).toBe(true) -- standing over a fire in the desert heat is worse
+    end)
+
+    it('water cools a hot player a little, never a cold one', function()
+        local hot = Model.fresh(cfg); hot.temperature = 38.2; hot.thirst = 20
+        Model.consume(hot, cfg.consumables.water_bottle)
+        expect(hot.temperature < 38.2).toBe(true)
+        local cold = Model.fresh(cfg); cold.temperature = 35.5; cold.thirst = 20
+        Model.consume(cold, cfg.consumables.water_bottle)
+        expect(cold.temperature).toBe(35.5)
     end)
 
     it('effect bands', function()

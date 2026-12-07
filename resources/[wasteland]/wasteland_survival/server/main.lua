@@ -88,6 +88,7 @@ local function sendStats(src, cid)
         cures = curesList(),
         limits = { hypothermia = M.config.temperature.hypothermia, hyperthermia = M.config.temperature.hyperthermia,
             infectionDamage = M.config.infection.damageThreshold, stages = M.config.temperature.stages,
+            units = M.config.temperature.units,
             effects = M.config.temperature.effects },
     })
 end
@@ -184,7 +185,7 @@ local function tick(dt)
             local e = env[src] or {}
             local warmth, heat, sig = warmthOf(src)
             local ambient, air = airFor(src, e)
-            e.air, e.feelsAmbient = air, ambient
+            e.air, e.feelsAmbient, e.fire = air, ambient, heat
             -- wet clothes: rain on you, swimming; dry under a roof, by a fire, in dry weather
             local w = cfg.climate.wetness
             -- without the world module the client's "wet" (rain or water) stands in for rain
@@ -194,7 +195,7 @@ local function tick(dt)
             -- put different clothes on: they are dry
             if sig and wornSig[src] and sig ~= wornSig[src] then s.wetness = s.wetness * w.changeClothesKeeps end
             if sig then wornSig[src] = sig end
-            local damage = Model.tick(s, dt, cfg, { ambient = ambient, wetness = s.wetness, warmth = warmth })
+            local damage = Model.tick(s, dt, cfg, { ambient = ambient, wetness = s.wetness, warmth = warmth - heat, fire = heat })
             if cfg.climate.debug then
                 M.log:info('climate player %d: zone %s air %.1f wind %.1f wet %d%% warmth %.1f body %.2f%s', src,
                     tostring(air and air.zone), ambient or 0, air and air.wind or 0, math.floor(s.wetness), warmth, s.temperature,
@@ -275,6 +276,12 @@ end
 
 local function clothingRunning() return GetResourceState('wasteland_inventory') == 'started' end
 local function notice(src, msg) TriggerClientEvent('wasteland:survival:client:notice', src, msg) end
+
+-- A temperature for people to read, in survival.lua temperature.units ('F' or 'C').
+local function degrees(c)
+    if (M.config.temperature.units or 'F') == 'C' then return ('%.1f C'):format(c) end
+    return ('%.1f F'):format(c * 9 / 5 + 32)
+end
 
 local function currentOf(stack, max) return stack.metadata and stack.metadata.durability or max end
 
@@ -601,12 +608,13 @@ M = Wasteland.DefineModule({
             } },
             temperature = { type = 'table', fields = {
                 enabled = { type = 'boolean', default = true }, normal = num(37, 30, 42),
-                comfortLow = num(15, -50, 50), comfortHigh = num(34, -50, 60), wetPenalty = num(15, 0, 50),
-                coldFactor = num(0.2, 0, 5), heatFactor = num(0.15, 0, 5), changePerMinute = num(0.3, 0.01, 10),
+                comfortLow = num(24, -50, 50), comfortHigh = num(36, -50, 60), wetPenalty = num(15, 0, 50),
+                coldFactor = num(0.1, 0, 5), heatFactor = num(0.15, 0, 5), changePerMinute = num(0.3, 0.01, 10),
                 hypothermia = num(34, 25, 40), hyperthermia = num(39, 35, 45),
                 coldDamagePerMinute = num(2, 0, 200), heatDamagePerMinute = num(1, 0, 200),
                 min = num(30, 20, 40), max = num(42, 35, 50),
                 clothingInHeat = num(0.5, 0, 1),
+                units = { type = 'enum', values = { 'F', 'C' }, default = 'F', description = 'Shown to players (the settings stay in C)' },
                 -- effect bands (body degrees): shiver/sweat, then stamina, then worse
                 stages = { type = 'table', fields = {
                     slightCold = num(36, 25, 45), cold = num(35, 25, 45), severeCold = num(34.5, 25, 45),
@@ -679,10 +687,13 @@ M = Wasteland.DefineModule({
                 local s = cid and states[cid]
                 local e = env[src] or {}
                 local air = e.air
-                notice(src, ('Zone: %s | air %s C | wind %.1f | wet %d%% | body %.1f C%s'):format(
-                    air and air.zone or 'unknown (no world module)', e.feelsAmbient and ('%.1f'):format(e.feelsAmbient) or '?',
-                    air and air.wind or 0, s and math.floor(s.wetness or 0) or 0, s and s.temperature or 0,
-                    e.sheltered and ' | sheltered' or ''))
+                notice(src, ('Zone: %s | air %s | wind %.1f | wet %d%% | body %s%s%s'):format(
+                    air and air.zone or 'unknown (no world module)', e.feelsAmbient and degrees(e.feelsAmbient) or '?',
+                    air and air.wind or 0, s and math.floor(s.wetness or 0) or 0, s and degrees(s.temperature) or '?',
+                    e.sheltered and ' | sheltered' or '', (e.fire or 0) > 0 and (' | fire +%.0f'):format(e.fire) or ''))
+                M.log:info('climate %s: zone %s, air %s, wind %.1f, wet %d%%, body %s%s', GetPlayerName(src) or src,
+                    air and air.zone or '?', e.feelsAmbient and degrees(e.feelsAmbient) or '?', air and air.wind or 0,
+                    s and math.floor(s.wetness or 0) or 0, s and degrees(s.temperature) or '?', e.sheltered and ', sheltered' or '')
             end, false)
             commandRegistered = true
         end

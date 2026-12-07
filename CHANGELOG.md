@@ -1,5 +1,13 @@
 # Changelog
 
+## Climate retune: clothes matter, Fahrenheit, real campfire heat
+
+- Balance (survival.lua temperature): comfortLow 24, comfortHigh 36, coldFactor 0.1. Clothes now matter at night, in rain and in the desert (both ways); mild days stay mild. Soaked through on a rainy day you start to shiver; dry clothes keep you fine.
+- Temperatures are shown in Fahrenheit (`temperature.units = 'F'`; 'C' switches back). The settings stay in Celsius.
+- Campfires give radiant heat that falls off with distance: full next to the fire, a quarter at the edge (hunting.lua campfire: warmth 16, warmthRadius 6). Fire heat is not halved in hot weather like clothes, and it still dries wet clothes.
+- Drinking water cools a hot player a little (-0.4 C a bottle), never a cold one.
+- /climate also writes its line to the server console (txAdmin) so it can be copied, and shows fire heat when near one.
+
 ## Climate: zones, day/night curve, wet clothes, temperature effects
 
 - Air temperature is now worked out by the server from the world's weather and clock and where you are: zones (Desert, City, Forest, Mountain, Swamp, Coast; survival.lua `climate.zones`, circles you can edit), a smooth day/night curve (coldest 05:00, warmest 15:00; the desert has hot days and cold nights), altitude and wind chill. Indoors, an enclosed vehicle or under a base roof: no wind or rain, the air stays 15-28 C. Without wasteland_world the old client estimate is used.
