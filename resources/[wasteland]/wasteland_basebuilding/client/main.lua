@@ -226,6 +226,22 @@ local function GetSnapCandidates(pieceKey, overlap, opts)
                         dims.max.z + (-w.min.z) + w.max.z - overlap)
                     candidates[#candidates + 1] = { coords = data.coords + RotateOffset(centre, data.heading), heading = data.heading, priority = 0, exact = true }
                 end
+            elseif mode == 'aboveStairs' then
+                -- stairs stand on a floor (their pivot on its top) in a ceiling-sized
+                -- square: ceilings over them line up with that square, at the height
+                -- of the next floor's ceiling and the one above it
+                local wallHash = cfg.pieces.wall and GetHashKey(cfg.pieces.wall.model)
+                if wallHash then
+                    CacheModelDims(wallHash)
+                    local w = GetModelDims(wallHash)
+                    local wallH = (-w.min.z) + w.max.z
+                    local centre = vector3(-(newDims.min.x + newDims.max.x) / 2.0, -(newDims.min.y + newDims.max.y) / 2.0, 0.0)
+                    local first = wallH - overlap
+                    for _, z in ipairs({ first, first + newDims.max.z + wallH }) do
+                        candidates[#candidates + 1] = { coords = data.coords + RotateOffset(centre + vector3(0.0, 0.0, z), data.heading),
+                            heading = data.heading, priority = 0, exact = true }
+                    end
+                end
             elseif mode == 'exact' then
                 local centerOffset = vector3((newDims.min.x + newDims.max.x) / 2.0, 0.0, 0.0)
                 candidates[#candidates + 1] = { coords = data.coords - RotateOffset(centerOffset, data.heading), heading = data.heading, priority = 1 }

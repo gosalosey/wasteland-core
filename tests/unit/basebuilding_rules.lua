@@ -17,6 +17,9 @@ describe('base building rules', function()
         for _, rule in ipairs(r.ceiling) do if rule.mode == 'above' then found[rule.anchor] = true end end
         expect(found.foundation).toBe(true) -- ground floor: over a foundation
         expect(found.ceiling).toBe(true)    -- upper floors: over the ceiling below
+        local stairs = false
+        for _, rule in ipairs(r.ceiling) do if rule.anchor == 'stairs' and rule.mode == 'aboveStairs' then stairs = true end end
+        expect(stairs).toBe(true)           -- over a stairwell (no ceiling below there)
     end)
 
     it('more floors: a ladder hatch snaps like a ceiling; stairs stand on foundations and ceilings', function()
