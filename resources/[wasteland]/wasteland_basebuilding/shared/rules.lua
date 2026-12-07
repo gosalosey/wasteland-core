@@ -29,6 +29,8 @@ function Rules.snapRules()
     -- Straight over a foundation at wall-top height: same footprint, so ceilings
     -- meet each other and the wall tops with no gap (wins over the other spots).
     r.ceiling[#r.ceiling + 1] = { anchor = 'foundation', mode = 'above' }
+    -- the same one floor up: straight over the ceiling below (upper floors)
+    r.ceiling[#r.ceiling + 1] = { anchor = 'ceiling', mode = 'above' }
     -- A ceiling with a ladder hatch snaps like a ceiling; stairs stand on a
     -- foundation or on a ceiling (one floor up).
     r.hatch = {}

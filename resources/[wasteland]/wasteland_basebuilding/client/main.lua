@@ -212,7 +212,8 @@ local function GetSnapCandidates(pieceKey, overlap, opts)
                     candidates[#candidates + 1] = { coords = data.coords + RotateOffset(localOffset, data.heading), heading = data.heading, priority = 1 }
                 end
             elseif mode == 'above' then
-                -- a ceiling over a foundation, at the height a ceiling has on its walls
+                -- a ceiling over a foundation (or over the ceiling a floor below),
+                -- at the height a ceiling has on its walls
                 local wallKey = cfg.pieces.wall and 'wall' or nil
                 if wallKey then
                     local wallHash = GetHashKey(cfg.pieces[wallKey].model)
@@ -230,7 +231,23 @@ local function GetSnapCandidates(pieceKey, overlap, opts)
         end
       end
     end
-    return candidates
+    -- leave out spots where a piece of the same kind already stands (upstairs
+    -- the floor-below spot is taken, so the one a floor up is offered)
+    local family = newPiece and (newPiece.family or pieceKey) or pieceKey
+    local same = {}
+    for pid, data in pairs(propCache) do
+        local conf = cfg.pieces[data.piece]
+        if pid ~= movingId and conf and (conf.family or data.piece) == family then same[#same + 1] = data.coords end
+    end
+    local free = {}
+    for _, cand in ipairs(candidates) do
+        local taken = false
+        for i = 1, #same do
+            if #(same[i] - cand.coords) < 0.3 then taken = true; break end
+        end
+        if not taken then free[#free + 1] = cand end
+    end
+    return free
 end
 
 -- Slivers left after snapping: model boxes are not exactly the visible

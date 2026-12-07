@@ -13,8 +13,10 @@ describe('base building rules', function()
         expect(chains).toBe(4)
         expect(r.door[1].anchor).toBe('doorway'); expect(r.door[1].mode).toBe('exact')
         expect(r.ceiling[1].mode).toBe('top')
-        local above = r.ceiling[#r.ceiling]
-        expect(above.anchor).toBe('foundation'); expect(above.mode).toBe('above')
+        local found = {}
+        for _, rule in ipairs(r.ceiling) do if rule.mode == 'above' then found[rule.anchor] = true end end
+        expect(found.foundation).toBe(true) -- ground floor: over a foundation
+        expect(found.ceiling).toBe(true)    -- upper floors: over the ceiling below
     end)
 
     it('more floors: a ladder hatch snaps like a ceiling; stairs stand on foundations and ceilings', function()
