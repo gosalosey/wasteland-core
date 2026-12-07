@@ -183,7 +183,9 @@ local function GetSnapCandidates(pieceKey, overlap, opts)
                         zOffset = dims.max.z - newDims.max.z -- its top level with the foundation's top
                     end
                 elseif pieceKey ~= 'foundation' and not CEILING_LIKE[pieceKey] then
-                    zOffset = dims.max.z + (-newDims.min.z) - overlap
+                    -- exactly on top: the gap setting (overlap) only closes sideways
+                    -- gaps; taking it off the height made tuned pieces stand lower
+                    zOffset = dims.max.z + (-newDims.min.z)
                 end
                 for _, e in ipairs({
                     { off = vector3(0.0, frontDist, zOffset), angle = 0.0 },
