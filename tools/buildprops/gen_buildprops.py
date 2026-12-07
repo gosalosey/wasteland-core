@@ -244,6 +244,31 @@ def deck_wood(seed):
     height = g.point(lambda v: 120 + v // 4)
     return desaturate(img, 0.1), height
 
+def flag_stone(seed):
+    """Floor slabs: worn stone surface with no block lines of its own (the modelled
+    slabs make the joints, so the texture never draws a grid inside a slab)."""
+    S = TEX
+    rnd = random.Random(seed)
+    g = Image.blend(fbm(S, seed, base=3, octaves=6), fbm(S, seed + 1, base=12, octaves=3), 0.3)
+    g = ImageOps.autocontrast(g, cutoff=1)
+    speck = Image.effect_noise((S // 2, S // 2), 90).resize((S, S), Image.NEAREST)
+    g = Image.blend(g, speck, 0.3)
+    img = colorize(g, (104, 94, 80), (204, 190, 166))
+    pits = tile_draw(S, lambda d, s: [d.ellipse((x, y, x + r, y + r), fill=(78, 70, 60, 160))
+                                      for x, y, r in [(rnd.randint(s, 2 * s), rnd.randint(s, 2 * s), rnd.randint(2, 5)) for _ in range(160)]])
+    b = img.convert('RGBA'); b.alpha_composite(pits); img = b.convert('RGB')
+    d = ImageDraw.Draw(img)
+    for _ in range(7):  # hairline cracks
+        x, y = rnd.randint(0, S), rnd.randint(0, S)
+        pts = [(x, y)]
+        for _ in range(rnd.randint(3, 6)):
+            x += rnd.randint(-30, 30); y += rnd.randint(-30, 30); pts.append((x, y))
+        d.line(pts, fill=(70, 66, 60), width=1)
+    dirt = fbm(S, seed + 3, base=2, octaves=4)
+    img = mul(img, dirt.point(lambda v: min(255, v + 120)), 0.3)
+    height = g.point(lambda v: 100 + v // 2)
+    return desaturate(img, 0.1), height
+
 def grunge(img, seed, blood=1, spray=0):
     """Dried blood (dark, irregular, faded) and faded spray paint with overspray."""
     rnd = random.Random(seed)
@@ -372,6 +397,7 @@ FRUITS = {'red': (200, 40, 36), 'orange': (230, 120, 30), 'yellow': (230, 200, 6
 wood_d, wood_h = weathered_wood(11)
 beam_d, beam_h = beam_wood(55)
 deck_d, deck_h = deck_wood(66)
+flag_d, flag_h = flag_stone(77)
 metal_d, metal_h = corrugated(22)
 stone_d, stone_h = blocks(33)
 dark_d, dark_h = painted_steel(44)
@@ -379,6 +405,7 @@ TEXTURES = {
     'wlbp_wood': grunge(wood_d, 101, blood=1, spray=1),
     'wlbp_beam': beam_d,
     'wlbp_deck': grunge(deck_d, 606, blood=1, spray=0),
+    'wlbp_flag': grunge(flag_d, 707, blood=1, spray=0),
     'wlbp_metal': grunge(metal_d, 202, blood=1, spray=0),
     'wlbp_stone': grunge(stone_d, 303, blood=1, spray=1),
     'wlbp_darkmetal': grunge(dark_d, 404, blood=1, spray=0),
@@ -390,7 +417,7 @@ TEXTURES = {
 }
 for _k, _rgb in FRUITS.items():
     TEXTURES['wlbp_fruit_' + _k] = fruit(_rgb)[0]
-HEIGHTS = {'wlbp_deck': deck_h, 'wlbp_wood': wood_h, 'wlbp_beam': beam_h, 'wlbp_metal': metal_h, 'wlbp_stone': stone_h, 'wlbp_darkmetal': dark_h,
+HEIGHTS = {'wlbp_flag': flag_h, 'wlbp_deck': deck_h, 'wlbp_wood': wood_h, 'wlbp_beam': beam_h, 'wlbp_metal': metal_h, 'wlbp_stone': stone_h, 'wlbp_darkmetal': dark_h,
            'wlbp_ceramic': ceramic_h, 'wlbp_copper': copper_h, 'wlbp_fabric': fabric_h,
            'wlbp_soil': soil_h, 'wlbp_leaf': leaf_h}
 for _k, _rgb in FRUITS.items():
@@ -429,6 +456,7 @@ with open(os.path.join(OUT, TXD + '.ytd.xml'), 'w', encoding='utf-8') as f:
 UV_SCALE = 0.5  # one texture repeat per 2 m
 WOOD, BEAM, METAL, DARK, STONE = 'wlbp_wood', 'wlbp_beam', 'wlbp_metal', 'wlbp_darkmetal', 'wlbp_stone'
 DECK = 'wlbp_deck'  # floorboards (foundation tops, wood ceilings / hatches)
+FLAG = 'wlbp_flag'  # stone floor slabs (foundation tops, stone ceilings / hatches)
 
 def box(x0, y0, z0, x1, y1, z1, tex=None):
     return [
@@ -619,7 +647,7 @@ def foundation(mat, seed):
         for ix in range(4):  # paving slabs, slightly uneven
             for iy in range(4):
                 x0 = -h2 + ix; y0 = -h2 + iy
-                out += box(x0 + 0.01, y0 + 0.01, 0.9, x0 + 0.99, y0 + 0.99, 1.0 - rnd.uniform(0, 0.025), STONE)
+                out += box(x0 + 0.01, y0 + 0.01, 0.9, x0 + 0.99, y0 + 0.99, 1.0 - rnd.uniform(0, 0.025), FLAG)
         for sgn in (-1, 1):
             out += box(-h2, sgn * h2 - (0.04 if sgn > 0 else 0), -DEEP, h2, sgn * h2 + (0.04 if sgn < 0 else 0), 0.9, STONE)
             out += box(sgn * h2 - (0.04 if sgn > 0 else 0), -h2 + 0.04, -DEEP, sgn * h2 + (0.04 if sgn < 0 else 0), h2 - 0.04, 0.9, STONE)
@@ -641,7 +669,11 @@ def ceiling(mat, seed):
         for y in (-h2 + 0.05, -0.65, 0.65, h2 - 0.05):
             out += box(-h2, y - 0.05, 0, h2, y + 0.05, 0.14, DARK)
     else:
-        out += box(-h2, -h2, 0.06, h2, h2, 0.2, STONE)
+        out += box(-h2, -h2, 0.06, h2, h2, 0.18, STONE)
+        for ix in range(4):  # floor slabs on top, like a stone foundation
+            for iy in range(4):
+                x0 = -h2 + ix; y0 = -h2 + iy
+                out += box(x0 + 0.01, y0 + 0.01, 0.18, x0 + 0.99, y0 + 0.99, 0.2 - rnd.uniform(0, 0.01), FLAG)
         for y in (-h2 + 0.1, 0, h2 - 0.1):
             out += box(-h2, y - 0.1, 0, h2, y + 0.1, 0.06, STONE)
     return out
@@ -896,7 +928,7 @@ HOLE = (0.8, -1.8, 1.8, -0.8)   # x0, y0, x1, y1 of the hatch opening
 
 def hatch(mat, seed):
     rnd = random.Random(seed)
-    top = {'wood': DECK, 'stone': STONE, 'metal': METAL}[mat]
+    top = {'wood': DECK, 'stone': FLAG, 'metal': METAL}[mat]
     under = {'wood': BEAM, 'stone': STONE, 'metal': DARK}[mat]
     hx0, hy0, hx1, hy1 = HOLE
     out = []
