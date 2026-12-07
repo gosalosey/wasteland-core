@@ -589,7 +589,8 @@ local function environment()
         sheltered = ok and yes == true
     end
     if sheltered then temp = math.max(temp, 15) end
-    local swimming = IsPedSwimming(ped) or IsPedSwimmingUnderWater(ped) or (IsEntityInWater(ped) and GetEntitySubmergedLevel(ped) > 0.5)
+    -- in the water: swimming, or wading about waist-deep (submerged level 0..1)
+    local swimming = IsPedSwimming(ped) or IsPedSwimmingUnderWater(ped) or (IsEntityInWater(ped) and GetEntitySubmergedLevel(ped) >= 0.3)
     local wet = swimming or (WET_WEATHER[weather] == true and not sheltered)
     return math.max(-40, math.min(60, temp)), wet, sheltered, swimming
 end

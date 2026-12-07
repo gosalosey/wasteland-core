@@ -6,6 +6,7 @@
 - Temperatures are shown in Fahrenheit (`temperature.units = 'F'`; 'C' switches back). The settings stay in Celsius.
 - Campfires give radiant heat that falls off with distance: full next to the fire, a quarter at the edge (hunting.lua campfire: warmth 16, warmthRadius 6). Fire heat is not halved in hot weather like clothes, and it still dries wet clothes.
 - Drinking water cools a hot player a little (-0.4 C a bottle), never a cold one.
+- Wading about waist-deep now counts as in the water (wets your clothes, not only swimming). In the water you feel the water's temperature (climate.waterTemp = 22 C) instead of the air: a dip cools you in the desert; staying in long gets cold.
 - /climate also writes its line to the server console (txAdmin) so it can be copied, and shows fire heat when near one.
 
 ## Climate: zones, day/night curve, wet clothes, temperature effects

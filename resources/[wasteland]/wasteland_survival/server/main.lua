@@ -131,8 +131,11 @@ local function airFor(src, e)
     local okT, hour, minute = pcall(function() return exports.wasteland_world:GetTime() end)
     local at = GetEntityCoords(ped)
     if not okW or not okT or not at then return e.ambient, nil end
-    return Climate.air(c, { weather = weather, hour = hour, minute = minute, x = at.x, y = at.y, z = at.z,
+    local air, info = Climate.air(c, { weather = weather, hour = hour, minute = minute, x = at.x, y = at.y, z = at.z,
         sheltered = e.sheltered == true })
+    -- in the water the water's temperature counts, not the air's (it cools you in the heat)
+    if e.swimming then air = math.min(air, c.waterTemp); info.inWater = true end
+    return air, info
 end
 
 -------------------------------------------------------------------------------
@@ -639,6 +642,7 @@ M = Wasteland.DefineModule({
                 altitude = { type = 'table', fields = { start = num(300, -100, 3000), perHundredMetres = num(1, 0, 20),
                     windPerHundredMetres = num(1, 0, 20) } },
                 windChill = num(0.5, 0, 5),
+                waterTemp = num(22, -5, 40),
                 shelter = { type = 'table', fields = { min = num(15, -40, 60), max = num(28, -40, 60) } },
                 wetness = { type = 'table', fields = {
                     rainPerMinute = num(6, 0, 1000), swimPerMinute = num(100, 0, 1000), dryPerMinute = num(2, 0, 1000),
@@ -687,9 +691,9 @@ M = Wasteland.DefineModule({
                 local s = cid and states[cid]
                 local e = env[src] or {}
                 local air = e.air
-                notice(src, ('Zone: %s | air %s | wind %.1f | wet %d%% | body %s%s%s'):format(
-                    air and air.zone or 'unknown (no world module)', e.feelsAmbient and degrees(e.feelsAmbient) or '?',
-                    air and air.wind or 0, s and math.floor(s.wetness or 0) or 0, s and degrees(s.temperature) or '?',
+                notice(src, ('Zone: %s | %s %s | wind %.1f | wet %d%% | body %s%s%s'):format(
+                    air and air.zone or 'unknown (no world module)', air and air.inWater and 'water' or 'air',
+                    e.feelsAmbient and degrees(e.feelsAmbient) or '?', air and air.wind or 0, s and math.floor(s.wetness or 0) or 0, s and degrees(s.temperature) or '?',
                     e.sheltered and ' | sheltered' or '', (e.fire or 0) > 0 and (' | fire +%.0f'):format(e.fire) or ''))
                 M.log:info('climate %s: zone %s, air %s, wind %.1f, wet %d%%, body %s%s', GetPlayerName(src) or src,
                     air and air.zone or '?', e.feelsAmbient and degrees(e.feelsAmbient) or '?', air and air.wind or 0,

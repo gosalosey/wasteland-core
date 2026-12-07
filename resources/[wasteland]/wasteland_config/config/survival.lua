@@ -120,6 +120,7 @@ return {
             { label = 'Coast', x = -3100, y = 1000, radius = 900, offset = -2, swing = 0.7, wind = 1.5 },
         },
         altitude = { start = 300, perHundredMetres = 1, windPerHundredMetres = 1 }, -- higher = colder and windier
+        waterTemp = 22,                    -- in the water (swimming or waist-deep) you feel at most this (C)
         windChill = 0.5,                   -- degrees colder per point of wind (out in the open)
         shelter = { min = 15, max = 28 },  -- indoors the air stays in this range
         -- Wet clothes (0..100 %): rain wets you slowly, water at once; they dry
