@@ -225,16 +225,24 @@ def beam_wood(seed):
     return desaturate(img, 0.2), height
 
 def deck_wood(seed):
-    """Floorboards: one long board grain along v (boards run along the model's Y), no seams:
+    """Floorboards: long grain lines along v (boards run along the model's Y), no seams:
     the modelled boards make the gaps, so the texture never cuts a board into squares."""
     S = TEX
-    g = fbm(S, seed, base=2, octaves=6).resize((S // 12, S), Image.BICUBIC).resize((S, S), Image.BICUBIC)
-    g = Image.blend(g, fbm(S, seed + 1, base=5, octaves=4).resize((S // 4, S), Image.BICUBIC).resize((S, S), Image.BICUBIC), 0.35)
-    img = colorize(g, (78, 64, 48), (156, 136, 108))
-    dirt = fbm(S, seed + 3, base=3, octaves=4)
-    img = mul(img, dirt.point(lambda v: min(255, v + 90)), 0.4)
+    rnd = random.Random(seed)
+    # fine streaks: noise a few pixels tall, stretched the full height
+    streak = Image.effect_noise((S, 6), 70).resize((S, S), Image.BICUBIC)
+    coarse = Image.effect_noise((S // 8, 4), 60).resize((S, S), Image.BICUBIC)
+    g = Image.blend(streak, coarse, 0.45)
+    g = Image.blend(g, fbm(S, seed, base=3, octaves=4), 0.18)
+    img = colorize(g, (92, 66, 42), (176, 142, 102))
+    d = ImageDraw.Draw(img)
+    for _ in range(10):  # a few darker grain lines and knots
+        x = rnd.randint(0, S); d.line((x, 0, x + rnd.randint(-6, 6), S), fill=(84, 60, 38), width=rnd.randint(1, 2))
+    for _ in range(3):
+        x, y, r = rnd.randint(20, S - 20), rnd.randint(20, S - 20), rnd.randint(5, 10)
+        d.ellipse((x - r, y - r * 2, x + r, y + r * 2), outline=(72, 50, 32), width=2)
     height = g.point(lambda v: 120 + v // 4)
-    return desaturate(img, 0.15), height
+    return desaturate(img, 0.1), height
 
 def grunge(img, seed, blood=1, spray=0):
     """Dried blood (dark, irregular, faded) and faded spray paint with overspray."""
