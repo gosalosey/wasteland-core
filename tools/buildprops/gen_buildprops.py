@@ -224,6 +224,18 @@ def beam_wood(seed):
     height = g.point(lambda v: 120 + v // 3)
     return desaturate(img, 0.2), height
 
+def deck_wood(seed):
+    """Floorboards: one long board grain along v (boards run along the model's Y), no seams:
+    the modelled boards make the gaps, so the texture never cuts a board into squares."""
+    S = TEX
+    g = fbm(S, seed, base=2, octaves=6).resize((S // 12, S), Image.BICUBIC).resize((S, S), Image.BICUBIC)
+    g = Image.blend(g, fbm(S, seed + 1, base=5, octaves=4).resize((S // 4, S), Image.BICUBIC).resize((S, S), Image.BICUBIC), 0.35)
+    img = colorize(g, (78, 64, 48), (156, 136, 108))
+    dirt = fbm(S, seed + 3, base=3, octaves=4)
+    img = mul(img, dirt.point(lambda v: min(255, v + 90)), 0.4)
+    height = g.point(lambda v: 120 + v // 4)
+    return desaturate(img, 0.15), height
+
 def grunge(img, seed, blood=1, spray=0):
     """Dried blood (dark, irregular, faded) and faded spray paint with overspray."""
     rnd = random.Random(seed)
@@ -351,12 +363,14 @@ FRUITS = {'red': (200, 40, 36), 'orange': (230, 120, 30), 'yellow': (230, 200, 6
           'purple': (110, 30, 70), 'blue': (60, 70, 150), 'brown': (130, 92, 56), 'white': (226, 214, 180)}
 wood_d, wood_h = weathered_wood(11)
 beam_d, beam_h = beam_wood(55)
+deck_d, deck_h = deck_wood(66)
 metal_d, metal_h = corrugated(22)
 stone_d, stone_h = blocks(33)
 dark_d, dark_h = painted_steel(44)
 TEXTURES = {
     'wlbp_wood': grunge(wood_d, 101, blood=1, spray=1),
     'wlbp_beam': beam_d,
+    'wlbp_deck': grunge(deck_d, 606, blood=1, spray=0),
     'wlbp_metal': grunge(metal_d, 202, blood=1, spray=0),
     'wlbp_stone': grunge(stone_d, 303, blood=1, spray=1),
     'wlbp_darkmetal': grunge(dark_d, 404, blood=1, spray=0),
@@ -368,7 +382,7 @@ TEXTURES = {
 }
 for _k, _rgb in FRUITS.items():
     TEXTURES['wlbp_fruit_' + _k] = fruit(_rgb)[0]
-HEIGHTS = {'wlbp_wood': wood_h, 'wlbp_beam': beam_h, 'wlbp_metal': metal_h, 'wlbp_stone': stone_h, 'wlbp_darkmetal': dark_h,
+HEIGHTS = {'wlbp_deck': deck_h, 'wlbp_wood': wood_h, 'wlbp_beam': beam_h, 'wlbp_metal': metal_h, 'wlbp_stone': stone_h, 'wlbp_darkmetal': dark_h,
            'wlbp_ceramic': ceramic_h, 'wlbp_copper': copper_h, 'wlbp_fabric': fabric_h,
            'wlbp_soil': soil_h, 'wlbp_leaf': leaf_h}
 for _k, _rgb in FRUITS.items():
@@ -406,6 +420,7 @@ with open(os.path.join(OUT, TXD + '.ytd.xml'), 'w', encoding='utf-8') as f:
 
 UV_SCALE = 0.5  # one texture repeat per 2 m
 WOOD, BEAM, METAL, DARK, STONE = 'wlbp_wood', 'wlbp_beam', 'wlbp_metal', 'wlbp_darkmetal', 'wlbp_stone'
+DECK = 'wlbp_deck'  # floorboards (foundation tops, wood ceilings / hatches)
 
 def box(x0, y0, z0, x1, y1, z1, tex=None):
     return [
@@ -571,7 +586,7 @@ def foundation(mat, seed):
         x = -h2
         while x < h2 - 0.01:
             bw = min(rnd.uniform(0.22, 0.3), h2 - x)
-            out += rbox(x + bw / 2, 0, 0.94, bw - 0.02, S - rnd.uniform(0, 0.06), 0.12, WOOD, rx=rnd.uniform(-0.4, 0.4))
+            out += rbox(x + bw / 2, 0, 0.94, bw - 0.02, S - rnd.uniform(0, 0.06), 0.12, DECK, rx=rnd.uniform(-0.4, 0.4))
             x += bw
         # skirting boards round the sides and corner posts
         for sgn in (-1, 1):
@@ -609,7 +624,7 @@ def ceiling(mat, seed):
         x = -h2
         while x < h2 - 0.01:
             bw = min(rnd.uniform(0.22, 0.3), h2 - x)
-            out += box(x + 0.01, -h2, 0.1, x + bw - 0.01, h2, 0.2 - rnd.uniform(0, 0.02), WOOD)
+            out += box(x + 0.01, -h2, 0.1, x + bw - 0.01, h2, 0.2 - rnd.uniform(0, 0.02), DECK)
             x += bw
         for y in (-h2 + 0.1, -0.6, 0.6, h2 - 0.1):  # joists underneath
             out += box(-h2, y - 0.06, 0, h2, y + 0.06, 0.1, BEAM)
@@ -873,7 +888,7 @@ HOLE = (0.8, -1.8, 1.8, -0.8)   # x0, y0, x1, y1 of the hatch opening
 
 def hatch(mat, seed):
     rnd = random.Random(seed)
-    top = {'wood': WOOD, 'stone': STONE, 'metal': METAL}[mat]
+    top = {'wood': DECK, 'stone': STONE, 'metal': METAL}[mat]
     under = {'wood': BEAM, 'stone': STONE, 'metal': DARK}[mat]
     hx0, hy0, hx1, hy1 = HOLE
     out = []

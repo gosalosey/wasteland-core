@@ -6,6 +6,7 @@ $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 $work = Join-Path $env:TEMP 'wl_buildprops'
 New-Item -ItemType Directory -Force $work | Out-Null
 if (-not (Test-Path "$work\CodeWalker")) { git clone --depth 1 https://github.com/dexyfex/CodeWalker.git "$work\CodeWalker" }
+if (Test-Path "$work\wlprops") { Remove-Item -Recurse -Force "$work\wlprops" }  # a second copy nests and breaks the build
 Copy-Item -Recurse -Force "$here\converter" "$work\wlprops"
 dotnet build "$work\wlprops\wlprops.csproj" -c Release | Out-Host
 python "$here\gen_buildprops.py" "$work\xml"
