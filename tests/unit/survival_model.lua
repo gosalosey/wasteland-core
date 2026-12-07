@@ -95,7 +95,7 @@ describe('body temperature', function()
         local s = Model.fresh(cfg)
         Model.tick(s, 60, cfg, { ambient = -20, wet = true })
         expect(near(s.temperature, 36.7)).toBe(true)
-        s.temperature = 34.9
+        s.temperature = cfg.temperature.hypothermia - 0.1
         local dmg, why = Model.tick(s, 60, cfg, { ambient = -20, wet = true })
         expect(why.cold).toBe(true)
         expect(dmg >= 2).toBe(true)

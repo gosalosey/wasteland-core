@@ -15,6 +15,7 @@ dependencies {
 
 shared_scripts {
     'shared/model.lua',
+    'shared/climate.lua',
 }
 
 server_scripts {

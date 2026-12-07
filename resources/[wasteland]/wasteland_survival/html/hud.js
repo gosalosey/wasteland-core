@@ -63,8 +63,24 @@
         all.forEach((i) => { i.level = levelOf(i.fill); });
         if (typeof s.temperature === 'number') {
             const t = s.temperature;
-            all.push({ key: 'temp', label: 'Temp.', fill: clamp((t - TEMP_MIN) / (TEMP_MAX - TEMP_MIN) * 100), level: tempLevel(t),
-                hot: t >= 38.5 });
+            const lim = s.limits || {};
+            const st = lim.stages;
+            // blue = cold, white = fine, orange = hot, red = dangerous
+            let level = tempLevel(t);
+            if (st) {
+                const danger = (lim.hypothermia && t <= lim.hypothermia) || (lim.hyperthermia && t >= lim.hyperthermia);
+                level = danger ? 'critical' : (t <= st.cold || t >= st.heat) ? 'low' : 'ok';
+            }
+            all.push({ key: 'temp', label: 'Body ' + t.toFixed(1) + '°C', fill: clamp((t - TEMP_MIN) / (TEMP_MAX - TEMP_MIN) * 100), level: level,
+                hot: level !== 'critical' && t >= (st ? st.slightHeat : 38.5),
+                cold: level !== 'critical' && t <= (st ? st.slightCold : 35.5),
+                title: 'Body ' + t.toFixed(1) + '°C' + (typeof s.ambient === 'number' ? ', air ' + Math.round(s.ambient) + '°C' : '')
+                    + (s.zone ? ' (' + s.zone + ')' : '') });
+        }
+        // wet clothes (rain, swimming): only while it matters
+        if (typeof s.wetness === 'number' && s.wetness >= 10) {
+            all.push({ key: 'wet', label: 'Wet', fill: clamp(s.wetness), level: s.wetness >= 60 ? 'low' : 'ok',
+                title: 'Clothes ' + clamp(s.wetness) + '% wet' });
         }
         // toilet: these fill up (full = you have to go)
         const need = (v) => (v >= 85 ? 'critical' : v >= 65 ? 'low' : 'ok');
@@ -128,7 +144,7 @@
         if (typeof s.hunger === 'number') big.push(ring('food', s.hunger));
         if (typeof s.thirst === 'number') big.push(ring('drink', s.thirst));
         const small = icons(Object.assign({}, data, { mode: 'compact', health: null, armor: null, plates: null, stats: Object.assign({}, s, { hunger: null, thirst: null }) }))
-            .filter((i) => i.key === 'temp' || i.key === 'pee' || i.key === 'poop');
+            .filter((i) => i.key === 'temp' || i.key === 'wet' || i.key === 'pee' || i.key === 'poop');
         const armor = typeof data.armor === 'number'
             ? { worn: true, fill: clamp(data.armor), plates: typeof data.plates === 'number' ? clamp(data.plates) : 0, level: levelOf(clamp(data.armor)) }
             : { worn: false, fill: 0, plates: 0, level: 'ok' };
@@ -220,6 +236,7 @@
         plates: { fill: 'M7 3h10l2 3v13l-2 2H7l-2-2V6zM8.5 11h7v2h-7z' },
         food: { stroke: 'M7 3v7.5a2 2 0 0 0 4 0V3M9 12.5V21M16.5 21V3c-2.2 1-3.5 4-3.5 7.5 0 1.6.9 2.5 2.2 2.5h1.3' },
         drink: { fill: 'M12 2.8s-6.2 7.3-6.2 11.5a6.2 6.2 0 0 0 12.4 0C18.2 10.1 12 2.8 12 2.8z' },
+        wet: { fill: 'M8 3s-3.6 4.3-3.6 6.9a3.6 3.6 0 0 0 7.2 0C11.6 7.3 8 3 8 3zM16 10s-3.6 4.3-3.6 6.9a3.6 3.6 0 0 0 7.2 0c0-2.6-3.6-6.9-3.6-6.9z' }, // two drops
         temp: { stroke: 'M10 13.6V5a2 2 0 0 1 4 0v8.6a4.2 4.2 0 1 1-4 0zM12 9v7.5', dot: true },
         pee: { fill: 'M12 2.8s-6 7-6 11.2a6 6 0 0 0 12 0C18 9.8 12 2.8 12 2.8z', text: 'P' },
         stamina: { stroke: 'M13 8l-3 4.5 3 3-1.5 6M10 12.5l-4.5 1M13.2 9.5l4 2 2.3-2.2M13 15.5l4.5 1 1 4.5', circle: [14.5, 4.6, 2.3] },
@@ -253,8 +270,8 @@
             svg('circle', { cx: '24', cy: '24', r: '19', class: 'wlh-ring__fill',
                 'stroke-dasharray': RING.toFixed(2), 'stroke-dashoffset': (RING * (1 - icon.fill / 100)).toFixed(2) }),
         ]);
-        const el = h('div', { class: 'wlh-dial wlh-dial--' + icon.key + (icon.hot ? ' is-hot' : '') + (icon.talking ? ' is-talking' : '') + ' is-' + icon.level,
-            attrs: { title: icon.label + ' ' + icon.fill + '%' } },
+        const el = h('div', { class: 'wlh-dial wlh-dial--' + icon.key + (icon.hot ? ' is-hot' : '') + (icon.cold ? ' is-cold' : '') + (icon.talking ? ' is-talking' : '') + ' is-' + icon.level,
+            attrs: { title: icon.title || (icon.label + ' ' + icon.fill + '%') } },
             ring, h('div', { class: 'wlh-dial__face' }, glyph(icon.key)));
         return el;
     }
@@ -643,5 +660,8 @@
         '.wlh-tb__title { width: 100%; text-align: center; font-size: 13px; color: var(--wl-text-dim); }',
         '.wlh-tb__group { display: flex; align-items: center; gap: 6px; }',
         '.wlh-tb__label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--wl-text-dim); margin-right: 2px; }',
+        // body temperature colours (after the level colours: they win, except red danger)
+        '.wlh-dial--temp.is-cold { --c: #5aa9ff; border-color: #24507a; } .wlh-dial--temp.is-hot { --c: #ff8a2a; border-color: #7a4a1a; }',
+        '.wlh-dial--wet { --c: #8cc4ff; }',
     ].join('\n');
 })();

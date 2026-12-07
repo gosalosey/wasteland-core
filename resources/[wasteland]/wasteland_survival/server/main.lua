@@ -10,12 +10,14 @@
 -- only hurts itself).
 
 local Model = WLS.Model
+local Climate = WLS.Climate
 local DATA_KEY = 'survival'
 
 local M
 local states = {}       -- [characterId] = state
 local online = {}       -- [characterId] = source
-local env = {}          -- [source] = { ambient, wet }
+local env = {}          -- [source] = { ambient, wet, sheltered, swimming } as reported; climate = last air details
+local wornSig = {}      -- [source] = worn clothing (uids) last tick: a change = dry clothes on
 local deathAt = {}      -- [characterId] = game time of death
 local damageCarry = {}  -- [characterId] = fractional damage not yet applied
 local loadedAt = {}     -- [source] = game time the character was loaded (armour reports wait a moment)
@@ -81,10 +83,12 @@ local function sendStats(src, cid)
         temperature = s.temperature, treatment = s.treatment > 0, dead = s.dead,
         bladder = (M.config.toilet and M.config.toilet.enabled) and s.bladder or nil,
         bowel = (M.config.toilet and M.config.toilet.enabled) and s.bowel or nil,
-        ambient = e.ambient,
+        ambient = e.feelsAmbient or e.ambient, wetness = math.floor((s.wetness or 0) + 0.5),
+        zone = e.air and e.air.zone or nil,
         cures = curesList(),
         limits = { hypothermia = M.config.temperature.hypothermia, hyperthermia = M.config.temperature.hyperthermia,
-            infectionDamage = M.config.infection.damageThreshold },
+            infectionDamage = M.config.infection.damageThreshold, stages = M.config.temperature.stages,
+            effects = M.config.temperature.effects },
     })
 end
 
@@ -92,6 +96,8 @@ end
 -- name -> function. See RegisterWarmthSource / RegisterRespawnPoint.
 local warmthSources, respawnPoints = {}, {}
 
+-- -> total warmth (sources + clothing), warmth from sources alone (a fire
+-- or heater near: dries clothes), worn clothing signature (uids)
 local function warmthOf(src)
     local total = 0
     for name, fn in pairs(warmthSources) do
@@ -99,13 +105,33 @@ local function warmthOf(src)
         if ok and type(w) == 'number' and w > 0 then total = total + math.min(w, 50) end
         if not ok then warmthSources[name] = nil end
     end
-    if GetResourceState('wasteland_inventory') ~= 'started' then return total end
+    local heat = total
+    if GetResourceState('wasteland_inventory') ~= 'started' then return total, heat, nil end
     local ok, worn = pcall(function() return exports.wasteland_inventory:GetWornItems(src) end)
-    if not ok or type(worn) ~= 'table' then return total end
+    if not ok or type(worn) ~= 'table' then return total, heat, nil end
+    local uids = {}
     for _, w in ipairs(worn) do
         total = total + Model.clothingWarmth(w.warmth, w.metadata and w.metadata.durability, w.durability)
+        uids[#uids + 1] = tostring(w.uid or w.name)
     end
-    return total
+    table.sort(uids)
+    return total, heat, table.concat(uids, ',')
+end
+
+-- Air temperature where the player is: the world's weather and clock, the
+-- player's position, shelter as their client reports it. Without the world
+-- module (or a position) the client's own estimate is used.
+local function airFor(src, e)
+    local c = M.config.climate
+    if not c.enabled or GetResourceState('wasteland_world') ~= 'started' then return e.ambient, nil end
+    local ped = GetPlayerPed(src)
+    if not ped or ped == 0 then return e.ambient, nil end
+    local okW, weather = pcall(function() return exports.wasteland_world:GetWeather() end)
+    local okT, hour, minute = pcall(function() return exports.wasteland_world:GetTime() end)
+    local at = GetEntityCoords(ped)
+    if not okW or not okT or not at then return e.ambient, nil end
+    return Climate.air(c, { weather = weather, hour = hour, minute = minute, x = at.x, y = at.y, z = at.z,
+        sheltered = e.sheltered == true })
 end
 
 -------------------------------------------------------------------------------
@@ -143,7 +169,7 @@ end)
 
 AddEventHandler('playerDropped', function()
     local src = tonumber(source)
-    if src then env[src] = nil end
+    if src then env[src], wornSig[src] = nil, nil end
 end)
 
 -------------------------------------------------------------------------------
@@ -156,7 +182,24 @@ local function tick(dt)
         local s = states[cid]
         if s and not s.dead then
             local e = env[src] or {}
-            local damage = Model.tick(s, dt, cfg, { ambient = e.ambient, wet = e.wet, warmth = warmthOf(src) })
+            local warmth, heat, sig = warmthOf(src)
+            local ambient, air = airFor(src, e)
+            e.air, e.feelsAmbient = air, ambient
+            -- wet clothes: rain on you, swimming; dry under a roof, by a fire, in dry weather
+            local w = cfg.climate.wetness
+            -- without the world module the client's "wet" (rain or water) stands in for rain
+            local rain = air and air.rain or ((e.wet and not e.swimming) and 1 or 0)
+            s.wetness = Climate.wetness(s.wetness or 0, dt, w, { rain = rain, swimming = e.swimming == true,
+                sheltered = e.sheltered == true, heat = heat > 0 })
+            -- put different clothes on: they are dry
+            if sig and wornSig[src] and sig ~= wornSig[src] then s.wetness = s.wetness * w.changeClothesKeeps end
+            if sig then wornSig[src] = sig end
+            local damage = Model.tick(s, dt, cfg, { ambient = ambient, wetness = s.wetness, warmth = warmth })
+            if cfg.climate.debug then
+                M.log:info('climate player %d: zone %s air %.1f wind %.1f wet %d%% warmth %.1f body %.2f%s', src,
+                    tostring(air and air.zone), ambient or 0, air and air.wind or 0, math.floor(s.wetness), warmth, s.temperature,
+                    e.sheltered and ' (sheltered)' or '')
+            end
             if cfg.bleeding.enabled and s.bleeding > 0 and math.random() < Model.clotChance(cfg, s, dt) then
                 s.bleeding = s.bleeding - 1
             end
@@ -498,6 +541,29 @@ local EFFECT = { type = 'table', fields = {
     message = { type = 'string', maxLength = 120 },
 } }
 
+-- Climate defaults (survival.lua `climate` overrides any of it).
+local DEFAULT_WEATHER = {
+    EXTRASUNNY = { temp = 27, wind = 1 }, CLEAR = { temp = 23, wind = 1 }, NEUTRAL = { temp = 20, wind = 2 },
+    SMOG = { temp = 21, wind = 1 }, CLOUDS = { temp = 19, wind = 3 }, OVERCAST = { temp = 16, wind = 4 },
+    FOGGY = { temp = 13, wind = 1 }, CLEARING = { temp = 15, wind = 4, rain = 0.4 }, RAIN = { temp = 12, wind = 5, rain = 1 },
+    THUNDER = { temp = 10, wind = 8, rain = 1 }, SNOWLIGHT = { temp = -1, wind = 4 }, SNOW = { temp = -4, wind = 6 },
+    BLIZZARD = { temp = -10, wind = 12 }, XMAS = { temp = -3, wind = 3 }, HALLOWEEN = { temp = 9, wind = 3 },
+}
+local DEFAULT_ZONES = {
+    { label = 'Desert', x = 1500, y = 3200, radius = 1400, offset = 2, swing = 3.0, wind = 1.0 },
+    { label = 'City', x = -300, y = -900, radius = 2200, offset = 2, swing = 0.8, wind = 0.6 },
+    { label = 'Forest', x = -500, y = 5500, radius = 1500, offset = -3, swing = 0.9, wind = 0.7 },
+    { label = 'Mountain', x = 500, y = 5600, radius = 900, offset = -4, swing = 1.2, wind = 1.6 },
+    { label = 'Swamp', x = -2200, y = 2700, radius = 700, offset = -1, swing = 0.8, wind = 0.8 },
+    { label = 'Coast', x = -3100, y = 1000, radius = 900, offset = -2, swing = 0.7, wind = 1.5 },
+}
+local WEATHER_ENTRY = { type = 'table', fields = { temp = num(20, -60, 60), wind = num(0, 0, 50), rain = num(0, 0, 1) } }
+local ZONE = { type = 'table', fields = {
+    label = { type = 'string', default = 'Zone', maxLength = 40 },
+    x = { type = 'number', required = true }, y = { type = 'number', required = true },
+    radius = num(500, 1, 20000), offset = num(0, -60, 60), swing = num(1, 0, 5), wind = num(1, 0, 10),
+} }
+
 M = Wasteland.DefineModule({
     name = 'survival',
     version = '0.1.0',
@@ -535,11 +601,42 @@ M = Wasteland.DefineModule({
             } },
             temperature = { type = 'table', fields = {
                 enabled = { type = 'boolean', default = true }, normal = num(37, 30, 42),
-                comfortLow = num(12, -50, 50), comfortHigh = num(30, -50, 60), wetPenalty = num(10, 0, 50),
+                comfortLow = num(15, -50, 50), comfortHigh = num(34, -50, 60), wetPenalty = num(15, 0, 50),
                 coldFactor = num(0.2, 0, 5), heatFactor = num(0.15, 0, 5), changePerMinute = num(0.3, 0.01, 10),
-                hypothermia = num(35, 25, 40), hyperthermia = num(39.5, 35, 45),
+                hypothermia = num(34, 25, 40), hyperthermia = num(39, 35, 45),
                 coldDamagePerMinute = num(2, 0, 200), heatDamagePerMinute = num(1, 0, 200),
                 min = num(30, 20, 40), max = num(42, 35, 50),
+                clothingInHeat = num(0.5, 0, 1),
+                -- effect bands (body degrees): shiver/sweat, then stamina, then worse
+                stages = { type = 'table', fields = {
+                    slightCold = num(36, 25, 45), cold = num(35, 25, 45), severeCold = num(34.5, 25, 45),
+                    slightHeat = num(37.5, 25, 45), heat = num(38, 25, 45), severeHeat = num(38.5, 25, 45),
+                } },
+                effects = { type = 'table', fields = {
+                    shake = { type = 'array', default = { 0.15, 0.3, 0.5 }, minItems = 3, maxItems = 3, items = { type = 'number', min = 0, max = 3 } },
+                    staminaRegen = { type = 'array', default = { 1.0, 0.6, 0.35 }, minItems = 3, maxItems = 3, items = { type = 'number', min = 0, max = 1 } },
+                    sprintDrainPerSecond = num(4, 0, 100),
+                    severeColdMoveRate = num(0.9, 0.5, 1),
+                    warnings = { type = 'boolean', default = true },
+                } },
+            } },
+            climate = { type = 'table', fields = {
+                enabled = { type = 'boolean', default = true },
+                debug = { type = 'boolean', default = false },
+                weather = { type = 'map', default = DEFAULT_WEATHER, keys = { type = 'string', pattern = '^[A-Z]+$' }, values = WEATHER_ENTRY },
+                dayCurve = { type = 'table', fields = { coldestHour = num(5, 0, 23.99), warmestHour = num(15, 0, 23.99), swing = num(10, 0, 60) } },
+                defaultZone = { type = 'table', fields = { label = { type = 'string', default = 'Countryside', maxLength = 40 },
+                    offset = num(0, -60, 60), swing = num(1, 0, 5), wind = num(1, 0, 10) } },
+                zones = { type = 'array', default = DEFAULT_ZONES, items = ZONE },
+                altitude = { type = 'table', fields = { start = num(300, -100, 3000), perHundredMetres = num(1, 0, 20),
+                    windPerHundredMetres = num(1, 0, 20) } },
+                windChill = num(0.5, 0, 5),
+                shelter = { type = 'table', fields = { min = num(15, -40, 60), max = num(28, -40, 60) } },
+                wetness = { type = 'table', fields = {
+                    rainPerMinute = num(6, 0, 1000), swimPerMinute = num(100, 0, 1000), dryPerMinute = num(2, 0, 1000),
+                    shelterDryPerMinute = num(4, 0, 1000), heatDryPerMinute = num(15, 0, 1000),
+                    changeClothesKeeps = num(0.3, 0, 1),
+                } },
             } },
             respawn = { type = 'table', fields = {
                 delaySeconds = { type = 'integer', default = 15, min = 0, max = 600 },
@@ -574,6 +671,19 @@ M = Wasteland.DefineModule({
         states, online, deathAt, damageCarry = {}, {}, {}, {}
         if not commandRegistered then
             RegisterCommand(M.config.adminCommand, function(source, args) adminCommand(tonumber(source) or 0, args) end, false)
+            -- /climate: an admin's own zone, air and body temperature (to tune zones)
+            RegisterCommand('climate', function(source)
+                local src = tonumber(source) or 0
+                if src == 0 or not IsPlayerAceAllowed(src, M.config.adminAce) then return end
+                local cid = characterOf(src)
+                local s = cid and states[cid]
+                local e = env[src] or {}
+                local air = e.air
+                notice(src, ('Zone: %s | air %s C | wind %.1f | wet %d%% | body %.1f C%s'):format(
+                    air and air.zone or 'unknown (no world module)', e.feelsAmbient and ('%.1f'):format(e.feelsAmbient) or '?',
+                    air and air.wind or 0, s and math.floor(s.wetness or 0) or 0, s and s.temperature or 0,
+                    e.sheltered and ' | sheltered' or ''))
+            end, false)
             commandRegistered = true
         end
         registerConsumables()
@@ -642,11 +752,17 @@ M.netEvent('wasteland:survival:server:damaged', {
     if s and Model.onDamage(s, M.config, amount, math.random()) then sendStats(src, cid) end
 end)
 
+-- ambient: the client's own rough estimate (used only without the world
+-- module); wet: in water or rain on it; sheltered: indoors, an enclosed
+-- vehicle or under a base roof; swimming: in water.
 M.netEvent('wasteland:survival:server:environment', {
-    args = { { type = 'number', required = true, min = -40, max = 60 }, { type = 'boolean', default = false } },
+    args = { { type = 'number', required = true, min = -40, max = 60 }, { type = 'boolean', default = false },
+        { type = 'boolean', default = false }, { type = 'boolean', default = false } },
     rateLimit = { burst = 3, perSecond = 0.5 },
-}, function(src, ambient, wet)
-    env[src] = { ambient = ambient, wet = wet }
+}, function(src, ambient, wet, sheltered, swimming)
+    local e = env[src] or {}
+    e.ambient, e.wet, e.sheltered, e.swimming = ambient, wet, sheltered, swimming
+    env[src] = e
 end)
 
 -- /pee and /poop: empty the meter, everyone nearby sees the animation.

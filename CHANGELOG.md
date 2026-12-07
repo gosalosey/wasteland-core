@@ -1,5 +1,15 @@
 # Changelog
 
+## Climate: zones, day/night curve, wet clothes, temperature effects
+
+- Air temperature is now worked out by the server from the world's weather and clock and where you are: zones (Desert, City, Forest, Mountain, Swamp, Coast; survival.lua `climate.zones`, circles you can edit), a smooth day/night curve (coldest 05:00, warmest 15:00; the desert has hot days and cold nights), altitude and wind chill. Indoors, an enclosed vehicle or under a base roof: no wind or rain, the air stays 15-28 C. Without wasteland_world the old client estimate is used.
+- Wet clothes 0-100 %: rain wets you slowly, swimming at once; they dry slowly outside, faster under a roof, fast by a fire or heater; putting different clothes on keeps 30 %. Wet clothes feel colder in proportion. Saved with the character.
+- In the heat clothes count half (a coat in the desert still makes it worse).
+- Effects in bands (temperature.stages / effects): shiver, slower stamina recovery, sprinting drains stamina and slower movement in severe cold; sweat, thirst and slower stamina in heat; damage from 34 C / 39 C (was 35 / 39.5). One warning message per step.
+- HUD: the temperature icon is blue when cold, white when fine, orange when hot, red when dangerous; its tooltip shows body and air temperature and the zone. A "Wet" icon shows while clothes are 10 %+ wet.
+- Admin `/climate` shows your zone, air, wind, wetness and body temperature; `climate.debug = true` logs it every tick.
+- Balance changes in survival.lua: comfortLow 15 (was 12), comfortHigh 34 (was 30), wetPenalty 15 (was 10). An edited live survival.lua keeps its own values; copy the new `temperature` and `climate` sections from survival.lua.new to get them.
+
 ## Story reward crate
 
 - Finishing the whole story gives a Survivor's supply crate (once per character). Use it in the inventory to open it: 4 water, 3 MRE, 3 beans, 2 soda, 3 bandages, 1 painkillers (story.lua `reward`). Full pockets: the crate comes at the next login; opening needs room for everything. Characters who already finished get it at their next login.

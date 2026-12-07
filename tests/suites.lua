@@ -16,6 +16,7 @@ return {
     'unit/config_loader.lua',
     'unit/inventory_grid.lua',
     'unit/survival_model.lua',
+    'unit/survival_climate.lua',
     'unit/zombie_rules.lua',
     'unit/zombie_ai.lua',
     'unit/skills_rules.lua',

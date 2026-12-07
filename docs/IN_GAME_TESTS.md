@@ -680,3 +680,22 @@ Tip: an admin overlay with zombie modes helps (`GetZombieMode`: idle, chase, sta
 | R46.4 | Place Barbed Wire, Wooden Spikes, Sandbag Wall (Defenses) | Each shows a model (note which one - the first that exists is used) |
 | R46.5 | Lead zombies across barbed wire / spikes | They are hurt and slowed by the wire, hurt more by spikes; the piece's health goes down (Left Alt: Check health) |
 | R46.6 | Hide behind sandbags / window bars after the zone dropped | Zombies attack them; the owner gets "Zombies are attacking your base!" |
+
+## R47 Climate: zones, day/night, wet clothes, effects
+
+Admins: `/climate` shows zone, air, wind, wetness and body temperature. `/survival <id> temperature <value>` sets body temperature to check effects quickly.
+
+| # | Do | Expect |
+|---|---|---|
+| R47.1 | `/climate` in the city, then drive to Sandy Shores | Zone City, then Desert; the desert air is warmer by day |
+| R47.2 | Set the time to 04:00 in the desert (admin panel), `/climate` | The desert air is much colder than at 15:00 |
+| R47.3 | Set weather RAIN, stand outside a few minutes | A two-drop "Wet" icon appears and rises slowly; body temperature drifts down slowly, not at once |
+| R47.4 | Go indoors / stand by a campfire | Wetness drops (faster by the fire); `/climate` says sheltered indoors |
+| R47.5 | Swim, then get out | Wetness 100% at once |
+| R47.6 | Swap the worn top for another one while wet | Wetness drops to about a third |
+| R47.7 | `/survival <id> temperature 35.8` | Temperature icon blue, slight camera shiver |
+| R47.8 | `/survival <id> temperature 34.8` | "You are getting cold..." once; icon amber; stamina refills slower |
+| R47.9 | `/survival <id> temperature 34.3`, sprint | "You are freezing!"; sprinting drains stamina, slower walking; slow health loss below 34 |
+| R47.10 | `/survival <id> temperature 37.8`, then 38.3, then 39.2 | Orange icon and sweat; "overheating" message and slower stamina; damage at 39 |
+| R47.11 | Hover over the temperature icon in /hud edit | Shows body and air temperature and the zone |
+| R47.12 | Reconnect while wet / cold | Wetness and body temperature are the same after rejoining |

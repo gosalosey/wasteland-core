@@ -10,7 +10,8 @@
 --   temperature         body temperature in degrees C (37 = normal)
 --   dead                boolean
 -- }
--- env = { ambient = degrees C, wet = boolean, warmth = degrees C of worn insulation }
+-- env = { ambient = degrees C, wetness = 0..100 (or wet = boolean: fully wet), warmth = degrees C of worn insulation }
+--   wetness: wet clothes feel colder, in proportion (temperature.wetPenalty at 100)
 
 WLS = WLS or {}
 WLS.Model = WLS.Model or {}
@@ -26,7 +27,7 @@ Model.clamp = clamp
 function Model.fresh(cfg)
     return {
         hunger = cfg.start.hunger, thirst = cfg.start.thirst, infection = 0, treatment = 0,
-        bleeding = 0, temperature = cfg.temperature.normal, dead = false,
+        bleeding = 0, temperature = cfg.temperature.normal, wetness = 0, dead = false,
         bladder = 0, bowel = 0,
     }
 end
@@ -34,7 +35,13 @@ end
 --- Temperature the body moves towards, from what it "feels like".
 function Model.targetTemperature(cfg, env)
     local t = cfg.temperature
-    local feels = (env.ambient or 20) + (env.warmth or 0) - ((env.wet and t.wetPenalty) or 0)
+    local wet = env.wetness
+    if wet == nil then wet = env.wet and 100 or 0 end
+    local feels = (env.ambient or 20) + (env.warmth or 0) - t.wetPenalty * clamp(wet, 0, 100) / 100
+    -- in the heat clothes count less (they still make it worse: a coat in the desert)
+    if feels > t.comfortHigh and t.clothingInHeat then
+        feels = math.max(t.comfortHigh, (env.ambient or 20) + (env.warmth or 0) * t.clothingInHeat - t.wetPenalty * clamp(wet, 0, 100) / 100)
+    end
     local target = t.normal
     if feels < t.comfortLow then
         target = t.normal - (t.comfortLow - feels) * t.coldFactor
@@ -55,7 +62,8 @@ function Model.tick(state, dt, cfg, env)
     -- hunger and thirst (heat makes you thirstier)
     state.hunger = clamp(state.hunger - cfg.hunger.drainPerHour * hours, 0, 100)
     local thirstRate = cfg.thirst.drainPerHour
-    if cfg.temperature.enabled and state.temperature > cfg.temperature.normal + 1 then
+    local hotFrom = (cfg.temperature.stages and cfg.temperature.stages.heat) or (cfg.temperature.normal + 1)
+    if cfg.temperature.enabled and state.temperature >= hotFrom then
         thirstRate = thirstRate * cfg.thirst.hotMultiplier
     end
     state.thirst = clamp(state.thirst - thirstRate * hours, 0, 100)

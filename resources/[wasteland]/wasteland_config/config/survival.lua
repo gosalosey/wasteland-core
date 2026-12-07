@@ -55,16 +55,82 @@ return {
         lethalDamagePerMinute = 20, -- at 100
     },
 
+    -- Body temperature. The body drifts slowly towards a target set by what it
+    -- "feels like": air temperature (see `climate` below) + clothing warmth
+    -- - wet clothes. Between comfortLow and comfortHigh nothing changes.
     temperature = {
         enabled = true,
         normal = 37.0,
-        comfortLow = 12, comfortHigh = 30, -- "feels like" (air + clothing warmth - wet) in this range: no change
-        wetPenalty = 10,                   -- being wet (swimming, rain) feels this much colder
+        comfortLow = 15, comfortHigh = 34, -- "feels like" range with no change
+        wetPenalty = 15,                   -- soaked clothes (100% wet) feel this much colder; half wet = half
         coldFactor = 0.2, heatFactor = 0.15, -- how far the body drifts per degree outside comfort
-        changePerMinute = 0.3,
-        hypothermia = 35.0, hyperthermia = 39.5,
+        changePerMinute = 0.3,             -- degrees the body moves per minute at most (gradual)
+        clothingInHeat = 0.5,              -- in the heat clothes count this much (a coat in the desert still hurts)
+        hypothermia = 34.0, hyperthermia = 39.0, -- damage from here
         coldDamagePerMinute = 2, heatDamagePerMinute = 1,
         min = 30.0, max = 42.0,
+        -- Effect bands (body degrees). Cold: slight = shivering, cold = slower
+        -- stamina recovery, severe = sprinting drains stamina and you move
+        -- slower. Heat: slight = sweat, heat = thirstier + slower stamina
+        -- recovery, severe = much slower stamina recovery.
+        stages = {
+            slightCold = 36.0, cold = 35.0, severeCold = 34.5,
+            slightHeat = 37.5, heat = 38.0, severeHeat = 38.5,
+        },
+        effects = {
+            shake = { 0.15, 0.3, 0.5 },        -- shivering camera per cold band (slight, cold, severe)
+            staminaRegen = { 1.0, 0.6, 0.35 }, -- share of normal stamina recovery per band (both cold and heat)
+            sprintDrainPerSecond = 4,          -- severe cold: extra stamina lost while sprinting
+            severeColdMoveRate = 0.9,          -- severe cold: movement speed (1 = normal)
+            warnings = true,                   -- one message when you get cold / hot / dangerous
+        },
+    },
+
+    -- Air temperature: worked out by the server from the world's weather and
+    -- clock (wasteland_world) and where the player is. Feels-like air =
+    -- weather temp + zone offset + day/night curve x zone swing - altitude
+    -- - wind chill. Indoors, an enclosed vehicle or under a base roof:
+    -- no wind or rain and the air is kept between shelter.min and .max.
+    climate = {
+        enabled = true,
+        debug = false,                     -- true: the server console logs each player's climate every tick
+        -- per weather (GTA names): mean temperature, wind (chill), rain (0..1 wets you)
+        weather = {
+            EXTRASUNNY = { temp = 27, wind = 1 }, CLEAR = { temp = 23, wind = 1 }, NEUTRAL = { temp = 20, wind = 2 },
+            SMOG = { temp = 21, wind = 1 }, CLOUDS = { temp = 19, wind = 3 }, OVERCAST = { temp = 16, wind = 4 },
+            FOGGY = { temp = 13, wind = 1 }, CLEARING = { temp = 15, wind = 4, rain = 0.4 }, RAIN = { temp = 12, wind = 5, rain = 1 },
+            THUNDER = { temp = 10, wind = 8, rain = 1 }, SNOWLIGHT = { temp = -1, wind = 4 }, SNOW = { temp = -4, wind = 6 },
+            BLIZZARD = { temp = -10, wind = 12 }, XMAS = { temp = -3, wind = 3 }, HALLOWEEN = { temp = 9, wind = 3 },
+        },
+        -- day/night: coldest and warmest hour, total swing in degrees (smooth curve)
+        dayCurve = { coldestHour = 5, warmestHour = 15, swing = 10 },
+        -- Zones: circles on the map (x, y, radius in metres). Where circles
+        -- overlap the smallest wins. offset: degrees warmer (+) or colder (-);
+        -- swing: day/night swing x this (desert: hot days, cold nights);
+        -- wind: wind x this. Add, remove or move them freely; /climate in game
+        -- (admins) shows your zone, air, wind, wetness and body temperature.
+        defaultZone = { label = 'Countryside', offset = 0, swing = 1.0, wind = 1.0 },
+        zones = {
+            { label = 'Desert', x = 1500, y = 3200, radius = 1400, offset = 2, swing = 3.0, wind = 1.0 },
+            { label = 'City', x = -300, y = -900, radius = 2200, offset = 2, swing = 0.8, wind = 0.6 },
+            { label = 'Forest', x = -500, y = 5500, radius = 1500, offset = -3, swing = 0.9, wind = 0.7 },
+            { label = 'Mountain', x = 500, y = 5600, radius = 900, offset = -4, swing = 1.2, wind = 1.6 },
+            { label = 'Swamp', x = -2200, y = 2700, radius = 700, offset = -1, swing = 0.8, wind = 0.8 },
+            { label = 'Coast', x = -3100, y = 1000, radius = 900, offset = -2, swing = 0.7, wind = 1.5 },
+        },
+        altitude = { start = 300, perHundredMetres = 1, windPerHundredMetres = 1 }, -- higher = colder and windier
+        windChill = 0.5,                   -- degrees colder per point of wind (out in the open)
+        shelter = { min = 15, max = 28 },  -- indoors the air stays in this range
+        -- Wet clothes (0..100 %): rain wets you slowly, water at once; they dry
+        -- slowly in dry weather, faster under a roof, fast by a fire or heater.
+        wetness = {
+            rainPerMinute = 6,             -- in full rain (about 17 minutes to soaked)
+            swimPerMinute = 100,
+            dryPerMinute = 2,              -- outside, dry weather
+            shelterDryPerMinute = 4,       -- extra under a roof
+            heatDryPerMinute = 15,         -- extra by a campfire / heater
+            changeClothesKeeps = 0.3,      -- putting different clothes on keeps this share of the wetness
+        },
     },
 
     -- Death and respawn.

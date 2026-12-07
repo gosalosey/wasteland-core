@@ -546,8 +546,9 @@ end)
 -- Reports: death, damage, surroundings
 -------------------------------------------------------------------------------
 
--- Rough air temperature from what this client sees (there is no server
--- weather sync yet): weather, time of day, altitude.
+-- Rough air temperature from what this client sees: weather, time of day,
+-- altitude. Only a fallback: with wasteland_world running the server works
+-- out the real one (survival.lua `climate`) from weather, clock and position.
 local WEATHER_TEMP = {
     EXTRASUNNY = 30, CLEAR = 26, NEUTRAL = 22, SMOG = 24, FOGGY = 14, OVERCAST = 18, CLOUDS = 21,
     CLEARING = 17, RAIN = 13, THUNDER = 11, SNOW = -2, BLIZZARD = -10, SNOWLIGHT = 0, XMAS = -4, HALLOWEEN = 10,
@@ -573,15 +574,24 @@ local function environment()
     elseif hour >= 18 then temp = temp - 3 end
     local z = GetEntityCoords(ped).z
     if z > 300 then temp = temp - (z - 300) / 100 end
-    local sheltered = IsPedInAnyVehicle(ped, false) or GetInteriorFromEntity(ped) ~= 0
+    local sheltered = GetInteriorFromEntity(ped) ~= 0
+    -- an enclosed vehicle (not a bike, quad, boat or open convertible)
+    local veh = GetVehiclePedIsIn(ped, false)
+    if not sheltered and veh ~= 0 then
+        local model = GetEntityModel(veh)
+        local open = IsThisModelABike(model) or IsThisModelAQuadbike(model) or IsThisModelABoat(model) or IsThisModelABicycle(model)
+            or (IsVehicleAConvertible(veh, false) and GetConvertibleRoofState(veh) ~= 0)
+        sheltered = not open
+    end
     -- under a roof built with base building counts too
     if not sheltered and GetResourceState('wasteland_basebuilding') == 'started' then
         local ok, yes = pcall(function() return exports.wasteland_basebuilding:IsSheltered() end)
         sheltered = ok and yes == true
     end
     if sheltered then temp = math.max(temp, 15) end
-    local wet = IsEntityInWater(ped) or IsPedSwimming(ped) or (WET_WEATHER[weather] == true and not sheltered)
-    return math.max(-40, math.min(60, temp)), wet
+    local swimming = IsPedSwimming(ped) or IsPedSwimmingUnderWater(ped) or (IsEntityInWater(ped) and GetEntitySubmergedLevel(ped) > 0.5)
+    local wet = swimming or (WET_WEATHER[weather] == true and not sheltered)
+    return math.max(-40, math.min(60, temp)), wet, sheltered, swimming
 end
 
 Citizen.CreateThread(function()
@@ -624,8 +634,8 @@ Citizen.CreateThread(function()
         sinceEnv = sinceEnv + 500
         if sinceEnv >= 15000 then
             sinceEnv = 0
-            local ambient, wet = environment()
-            TriggerServerEvent('wasteland:survival:server:environment', ambient + 0.0, wet == true)
+            local ambient, wet, sheltered, swimming = environment()
+            TriggerServerEvent('wasteland:survival:server:environment', ambient + 0.0, wet == true, sheltered == true, swimming == true)
         end
         ensureHud()
     end
@@ -700,14 +710,86 @@ Citizen.CreateThread(function()
     end
 end)
 
--- Cold makes the camera shake; a serious infection blurs the screen.
+-- Body temperature effects, gentle first (survival.lua temperature.stages /
+-- effects): cold - shivering camera, slower stamina recovery, sprinting
+-- drains stamina and you move slower; heat - sweat, slower stamina
+-- recovery. Thirst and damage are the server's. -3..3 (0 = fine).
+local tempBand = 0
+local function bandOf(t, st)
+    if not st or not t then return 0 end
+    if t <= st.severeCold then return -3 elseif t <= st.cold then return -2 elseif t <= st.slightCold then return -1 end
+    if t >= st.severeHeat then return 3 elseif t >= st.heat then return 2 elseif t >= st.slightHeat then return 1 end
+    return 0
+end
+
+local BAND_WARNING = {
+    [-2] = 'You are getting cold. Find shelter, a fire or warmer clothes.',
+    [-3] = 'You are freezing! Get warm now.',
+    [2] = 'You are overheating. Find shade, drink water, take something off.',
+    [3] = 'Heat exhaustion! Get out of the heat and drink.',
+}
+
+-- stamina: recovers slower (and drains while sprinting in severe cold)
 Citizen.CreateThread(function()
-    local shaking, blurred = false, false
+    local last = nil
+    while true do
+        local fx = stats and stats.limits and stats.limits.effects
+        local level = math.abs(tempBand)
+        if fx and level >= 2 and not (stats and stats.dead) then
+            Citizen.Wait(250)
+            local me = PlayerId()
+            local now = GetPlayerStamina(me)
+            if last and now > last then
+                local keep = (fx.staminaRegen and fx.staminaRegen[level]) or 1.0
+                now = last + (now - last) * keep
+                SetPlayerStamina(me, now)
+            end
+            if tempBand == -3 and IsPedSprinting(PlayerPedId()) then
+                now = math.max(0, now - (fx.sprintDrainPerSecond or 0) * 0.25)
+                SetPlayerStamina(me, now)
+            end
+            last = now
+        else
+            last = nil
+            Citizen.Wait(1000)
+        end
+    end
+end)
+
+-- severe cold: stiff, slower movement (needs every frame, so only then)
+Citizen.CreateThread(function()
+    while true do
+        if tempBand == -3 and not (stats and stats.dead) then
+            local rate = (stats.limits and stats.limits.effects and stats.limits.effects.severeColdMoveRate) or 1.0
+            local ped = PlayerPedId()
+            if not IsPedInAnyVehicle(ped, false) then SetPedMoveRateOverride(ped, rate) end
+            Citizen.Wait(0)
+        else
+            Citizen.Wait(1000)
+        end
+    end
+end)
+
+-- Shivering (camera), sweat, warnings; a serious infection blurs the screen.
+Citizen.CreateThread(function()
+    local shake, blurred = 0, false
     while true do
         Citizen.Wait(2000)
-        local cold = stats and not stats.dead and stats.temperature and stats.temperature <= 35.5
-        if cold and not shaking then ShakeGameplayCam('DRUNK_SHAKE', 0.4); shaking = true
-        elseif not cold and shaking then StopGameplayCamShaking(true); shaking = false end
+        local alive = stats and not stats.dead
+        local st = alive and stats.limits and stats.limits.stages
+        local band = alive and bandOf(stats.temperature, st) or 0
+        local fx = alive and stats.limits and stats.limits.effects
+        if band ~= tempBand then
+            if fx and fx.warnings ~= false and math.abs(band) > math.abs(tempBand) and BAND_WARNING[band] then notice(BAND_WARNING[band]) end
+            tempBand = band
+        end
+        local want = (band < 0 and fx and fx.shake and fx.shake[-band]) or 0
+        if want ~= shake then
+            StopGameplayCamShaking(true)
+            if want > 0 then ShakeGameplayCam('DRUNK_SHAKE', want) end
+            shake = want
+        end
+        if band > 0 then SetPedSweat(PlayerPedId(), 30.0 + band * 23.0) end
         local sick = stats and not stats.dead and (stats.infection or 0) >= 60
         if sick and not blurred then AnimpostfxPlay('DrugsMichaelAliensFightIn', 0, true); blurred = true
         elseif not sick and blurred then AnimpostfxStop('DrugsMichaelAliensFightIn'); blurred = false end
