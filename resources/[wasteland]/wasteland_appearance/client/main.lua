@@ -279,6 +279,17 @@ local function startCreator(info, token)
     editing.baseHeading = clearHeading(ped)
     SetEntityHeading(ped, editing.baseHeading)
     placeCamera('body')
+    local presets
+    if type(info.presets) == 'table' then
+        presets = { male = {}, female = {} }
+        for _, sex in ipairs({ 'male', 'female' }) do
+            for i, p in ipairs(info.presets[sex] or {}) do
+                local head = WLA.presetHead(p)
+                head.label = tostring(p.label or ('Survivor ' .. i))
+                presets[sex][i] = head
+            end
+        end
+    end
     exports.wasteland_ui:Open(SCREEN, {
         script = 'html/creator.js',
         data = {
@@ -288,6 +299,7 @@ local function startCreator(info, token)
             labels = labels(),
             cancellable = editing.cancellable,
             reason = info.reason,
+            presets = presets,
         },
     })
 end
@@ -336,8 +348,13 @@ AddEventHandler('wasteland:ui:client:action', function(screen, action, payload)
         local ped = PlayerPedId()
         SetEntityHeading(ped, GetEntityHeading(ped) + clamp(payload.degrees, -90, 90))
     elseif action == 'save' then
+        local index
+        if type(payload) == 'table' and type(payload.appearance) == 'table' then
+            index = math.tointeger(tonumber(payload.preset))
+            payload = payload.appearance
+        end
         if type(payload) == 'table' then editing.appearance = payload end
-        TriggerServerEvent('wasteland:appearance:server:save', editing.appearance)
+        TriggerServerEvent('wasteland:appearance:server:save', editing.appearance, index)
     elseif action == 'cancel' and editing.cancellable then
         TriggerServerEvent('wasteland:appearance:server:cancel')
         stopCreator()

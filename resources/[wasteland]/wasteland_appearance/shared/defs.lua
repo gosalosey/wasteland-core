@@ -81,6 +81,36 @@ function WLA.defaults(model)
     }
 end
 
+-- Head parts a preset fixes (players choosing a preset cannot change them).
+WLA.HEAD_KEYS = { 'heritage', 'features', 'hair', 'eyeColor', 'overlays' }
+
+--- The head of a preset as full appearance fields: preset = { heritage,
+--- features = { [1..20] = -1..1 } (missing = 0), hair, eyeColor,
+--- overlays = { [overlayIndex 0..12] = { style, opacity, color } } (missing = none) }.
+function WLA.presetHead(preset)
+    local features, overlays = {}, {}
+    for i = 1, WLA.FEATURE_COUNT do features[i] = tonumber(preset.features and preset.features[i]) or 0.0 end
+    for i = 1, WLA.OVERLAY_COUNT do
+        local o = preset.overlays and preset.overlays[i - 1]
+        overlays[i] = o and { style = o.style, opacity = o.opacity or 1.0, color = o.color or 0 } or { style = 255, opacity = 1.0, color = 0 }
+    end
+    local h, hair = preset.heritage or {}, preset.hair or {}
+    return {
+        heritage = { mother = h.mother or 21, father = h.father or 0, shapeMix = h.shapeMix or 0.5, skinMix = h.skinMix or 0.5 },
+        features = features,
+        hair = { style = hair.style or 0, color = hair.color or 0, highlight = hair.highlight or hair.color or 0 },
+        eyeColor = preset.eyeColor or 0,
+        overlays = overlays,
+    }
+end
+
+--- Replace the head parts of `appearance` with the preset's (clothes stay).
+function WLA.applyPreset(appearance, preset)
+    local head = WLA.presetHead(preset)
+    for _, k in ipairs(WLA.HEAD_KEYS) do appearance[k] = head[k] end
+    return appearance
+end
+
 local unit = { type = 'number', required = true, min = 0, max = 1 }
 local signed = { type = 'number', required = true, min = -1, max = 1 }
 local color = { type = 'integer', required = true, min = 0, max = 63 }

@@ -240,3 +240,13 @@ require('node:test')('NPC voice: plays the recorded line, stops the last one, ig
     assert.strictEqual(played[1].paused, true);
     assert.strictEqual(played.length, 2);
 });
+
+test('creator: a preset head replaces face and hair but keeps clothing', () => {
+    const a = { model: 'm', heritage: { mother: 1 }, features: [0.5], hair: { style: 3 }, eyeColor: 1, overlays: [], components: [{ id: 11, drawable: 7, texture: 0 }] };
+    const head = { heritage: { mother: 9 }, features: [0], hair: { style: 1, color: 2, highlight: 2 }, eyeColor: 4, overlays: [{ style: 1 }] };
+    const b = creator.applyHead(a, head);
+    assert.strictEqual(b.heritage.mother, 9);
+    assert.strictEqual(b.hair.style, 1);
+    assert.strictEqual(b.components[0].drawable, 7);
+    assert.strictEqual(a.heritage.mother, 1);
+});

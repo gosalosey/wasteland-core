@@ -246,3 +246,43 @@ describe('players changes for the character screen', function()
         expect(r.args[1].characterId).toBe(1)
     end)
 end)
+
+describe('preset survivors (shipped presets)', function()
+    local PRESETS = [[return { presets = { enabled = true,
+        male = { { label = 'A', heritage = { mother = 21, father = 3, shapeMix = 0.7, skinMix = 0.6 },
+                   features = { [7] = 0.2 }, hair = { style = 1, color = 3 }, eyeColor = 3,
+                   overlays = { [1] = { style = 11, opacity = 0.5, color = 3 } } },
+                 { label = 'B', heritage = { mother = 22, father = 5 }, hair = { style = 12, color = 0 }, eyeColor = 5 } },
+        female = { { label = 'C', heritage = { mother = 30, father = 1 }, hair = { style = 4, color = 4 }, eyeColor = 2 } } } }]]
+
+    it('sends the presets to a player and forces the chosen face and hair on save; clothes stay', function()
+        local server = world({ ['appearance.lua'] = PRESETS })
+        local id = playing(server)
+        server:advance(3000)
+        local open = last(events(server, id, 'wasteland:appearance:client:openCreator')).args[1]
+        expect(#open.presets.male).toBe(2)
+        local a = defaults('mp_m_freemode_01')
+        a.heritage.mother = 40; a.features[1] = 1.0; a.hair.style = 15; a.eyeColor = 20
+        a.components[1].drawable = 2
+        server:clientEvent(id, 'wasteland:appearance:server:save', a, 2)
+        server:advance(300)
+        local s = stored(server, 1)
+        expect(s.heritage.mother).toBe(22)
+        expect(s.features[1]).toBe(0)
+        expect(s.hair.style).toBe(12)
+        expect(s.eyeColor).toBe(5)
+        expect(s.components[1].drawable).toBe(2)
+    end)
+
+    it('gives admins the full editor (no presets, their own face is kept)', function()
+        local server = world({ ['appearance.lua'] = PRESETS })
+        server.aces['1|wasteland.admin'] = true
+        local id = playing(server)
+        server:advance(3000)
+        expect(last(events(server, id, 'wasteland:appearance:client:openCreator')).args[1].presets).toBe(nil)
+        local a = defaults('mp_m_freemode_01')
+        a.heritage.mother = 40
+        save(server, id, a)
+        expect(stored(server, 1).heritage.mother).toBe(40)
+    end)
+end)

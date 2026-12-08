@@ -699,3 +699,14 @@ Admins: `/climate` shows zone, air, wind, wetness and body temperature. `/surviv
 | R47.10 | `/survival <id> temperature 37.8`, then 38.3, then 39.2 | Orange icon and sweat; "overheating" message and slower stamina; damage at 39 |
 | R47.11 | Hover over the temperature icon in /hud edit | Shows body and air temperature and the zone |
 | R47.12 | Reconnect while wet / cold | Wetness and body temperature are the same after rejoining |
+
+## R48 Preset survivors
+
+| # | Steps | Expected |
+|---|---|---|
+| R48.1 | As a non-admin, create a new character | The creator shows only Survivor and Clothing tabs |
+| R48.2 | Flip through the 5 male and 5 female presets | Each looks natural (no odd faces or colours); hair and beard match |
+| R48.3 | Pick a preset, change clothes, Done; relog | Same face, hair and clothes after relog |
+| R48.4 | As an admin, create a character or `/appearance <id>` | Full editor with all tabs |
+| R48.5 | Admin: `/appearancepreset <id>` | A preset line appears in the txAdmin console |
+| R48.6 | Log in an old character | Its look is unchanged |

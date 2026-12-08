@@ -61,8 +61,16 @@
         return a;
     }
 
+    // Preset mode: copy a preset's face and hair onto the look (clothes stay).
+    const HEAD_KEYS = ['heritage', 'features', 'hair', 'eyeColor', 'overlays'];
+    function applyHead(appearance, head) {
+        const a = clone(appearance);
+        HEAD_KEYS.forEach((k) => { a[k] = clone(head[k]); });
+        return a;
+    }
+
     if (typeof module === 'object' && module.exports) {
-        module.exports = { setPart: setPart, switchModel: switchModel, clampToRanges: clampToRanges, findById: findById };
+        module.exports = { setPart: setPart, switchModel: switchModel, clampToRanges: clampToRanges, findById: findById, applyHead: applyHead };
         return;
     }
 
@@ -82,7 +90,38 @@
         { id: 'clothing', label: 'Clothing', camera: 'body' },
     ];
 
+    const PRESET_TABS = [
+        { id: 'survivor', label: 'Survivor', camera: 'face' },
+        { id: 'clothing', label: 'Clothing', camera: 'body' },
+    ];
+
     const pct = (v) => Math.round(v * 100) + '%';
+
+    const sexOf = (a) => (a.model === 'mp_f_freemode_01' ? 'female' : 'male');
+
+    function pickPreset(index) {
+        const list = s.presets[sexOf(s.a)] || [];
+        if (!list.length) return;
+        s.preset = ((index - 1 + list.length) % list.length) + 1;
+        s.a = applyHead(s.a, list[s.preset - 1]);
+        preview();
+    }
+
+    function renderSurvivor(box) {
+        box.appendChild(section('Body'));
+        const sexButton = (label, model) => UI.button(label, () => {
+            if (s.a.model === model) return;
+            s.a = switchModel(s.a, s.defaults, model);
+            pickPreset(1);
+            render();
+        }, s.a.model === model ? 'primary' : undefined);
+        box.appendChild(h('div', { class: 'wla-row' }, sexButton('Male', 'mp_m_freemode_01'), sexButton('Female', 'mp_f_freemode_01')));
+        const list = s.presets[sexOf(s.a)] || [];
+        box.appendChild(section('Survivor'));
+        box.appendChild(UI.picker({ label: 'Face and hair', min: 1, max: Math.max(1, list.length), value: s.preset,
+            format: (v) => (list[v - 1] ? list[v - 1].label : String(v)), onChange: (v) => pickPreset(v) }));
+        box.appendChild(h('p', { class: 'wl-subtitle', text: 'Pick a survivor, then choose clothes on the Clothing tab.' }));
+    }
 
     function preview() {
         clearTimeout(s.previewTimer);
@@ -198,7 +237,7 @@
         });
     }
 
-    const RENDER = { body: renderBody, face: renderFace, hair: renderHair, details: renderDetails, clothing: renderClothing };
+    const RENDER = { survivor: renderSurvivor, body: renderBody, face: renderFace, hair: renderHair, details: renderDetails, clothing: renderClothing };
 
     function render() {
         s.ranged = {};
@@ -208,7 +247,7 @@
 
     function selectTab(id) {
         s.tab = id;
-        const tab = TABS.filter((t) => t.id === id)[0];
+        const tab = (s.presets ? PRESET_TABS : TABS).filter((t) => t.id === id)[0];
         s.api.post('camera', { mode: tab.camera });
         render();
     }
@@ -238,14 +277,15 @@
             s = {
                 api: api, a: clone(data.appearance), defaults: data.defaults, ranges: data.ranges,
                 labels: data.labels, tab: 'body', ranged: {}, previewTimer: null,
+                presets: data.presets || null, preset: 1,
             };
             s.content = h('div', { class: 'wla-content' });
             s.message = h('div', { class: 'wl-message' });
-            const tabs = UI.tabs(TABS, selectTab);
+            const tabs = UI.tabs(s.presets ? PRESET_TABS : TABS, selectTab);
             const done = UI.button('Done', () => {
                 setMessage('Saving...');
                 clearTimeout(s.previewTimer);
-                api.post('save', s.a);
+                api.post('save', s.presets ? { appearance: s.a, preset: s.preset } : s.a);
             }, 'primary');
             const footer = h('div', { class: 'wla-footer' },
                 UI.button('↺', () => api.post('rotate', { degrees: -30 })),
@@ -255,10 +295,16 @@
                 done);
             el.appendChild(h('div', { class: 'wl-panel wla-panel' },
                 h('h1', { class: 'wl-title', text: data.reason === 'new' ? 'New survivor' : 'Appearance' }),
-                h('p', { class: 'wl-subtitle', text: 'Your face and body are permanent once you are done.' }),
+                h('p', { class: 'wl-subtitle', text: s.presets ? 'Your face is permanent; clothes can change later.' : 'Your face and body are permanent once you are done.' }),
                 tabs, s.content, s.message, footer));
             el.appendChild(h('style', { text: CSS }));
-            tabs.select('body');
+            if (s.presets) {
+                s.mode = 'presets';
+                pickPreset(1);
+                tabs.select('survivor');
+            } else {
+                tabs.select('body');
+            }
         },
         update: function (data) {
             if (data.ranges) {

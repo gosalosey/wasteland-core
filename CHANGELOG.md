@@ -1,5 +1,13 @@
 # Changelog
 
+## Preset survivors
+
+- New characters pick one of 5 male or 5 female preset survivors (face, heritage, eyes, eyebrows, beard and hair are fixed) and only choose clothes (appearance.lua `presets`, on by default).
+- The server forces the chosen preset's face and hair on save, so it cannot be edited around.
+- Admins (adminAce) keep the full editor, also through /appearance <id>. Characters that already have a look are not changed.
+- `/appearancepreset <server id>` (admin) prints a player's current face and hair as a preset line to the server console, ready to paste into appearance.lua.
+- Live configs: if you edited appearance.lua, copy the `presets` section from appearance.lua.new.
+
 ## Climate retune: clothes matter, Fahrenheit, real campfire heat
 
 - Balance (survival.lua temperature): comfortLow 24, comfortHigh 36, coldFactor 0.1. Clothes now matter at night, in rain and in the desert (both ways); mild days stay mild. Soaked through on a rainy day you start to shiver; dry clothes keep you fine.
