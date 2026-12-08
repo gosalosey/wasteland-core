@@ -163,6 +163,8 @@
     function render() {
         const d = st.data;
         const items = d.items || [];
+        // Only the first draw plays the intro animations; redraws (count changes) must not flash.
+        if (st.root.firstChild) st.root.classList.add('wrc-settled');
         st.root.innerHTML = '';
 
         // Left: your items
@@ -293,6 +295,7 @@
     repeating-linear-gradient(135deg, rgba(255,255,255,0.012) 0 2px, transparent 2px 7px),
     rgba(18,16,13,0.95);
   box-shadow: 0 30px 80px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,240,210,0.07); animation: wrc-in 220ms ease-out; }
+.wrc-settled .wrc-panel, .wrc-settled .wrc-row, .wrc-settled .wrc-card { animation: none !important; }
 @keyframes wrc-in { from { opacity: 0; transform: translateY(10px) scale(0.985); } to { opacity: 1; transform: none; } }
 .wrc-panel::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px;
   background: linear-gradient(90deg, transparent, var(--wl-accent) 20%, var(--wl-accent-strong) 50%, var(--wl-accent) 80%, transparent); }
