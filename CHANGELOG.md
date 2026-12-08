@@ -6,7 +6,7 @@
 - The screen lists everything you carry that can be recycled (search box). Click an item to load one into the hopper, Shift-click or right-click to load the whole stack; it shows what you get back before you press Recycle.
 - Cans give scrap metal, clothes and bags give rags, tools and melee weapons give scrap (and planks), guns give scrap and gun parts, car parts give scrap and nails. Every amount is about half of the crafting cost or less, so there is no scrap loop. Worn tools and weapons give back less (down to half).
 - A load takes 0.6 s an item (2-12 s); walk away and nothing happens. If your bags are full the rest is dropped on the ground beside you. Worn clothes and bags that still hold items are never taken.
-- Admins place machines in-game: /recyclerplace grabs the nearest one (or puts down a new one): arrows move, PgUp/PgDn height, Q/E turn, R/F tilt, Z/X lean, G drops it level on the ground, Shift for fine steps, Enter saves, Backspace cancels. Saved on the server at once (survives restarts and updates). /recyclerremove takes away the nearest one, /recyclerreset goes back to recycler.lua.
+- Admins place machines in-game: /recyclerplace grabs the nearest one (or puts down a new one): arrows move, PgUp/PgDn height, Q/E turn, R/F tilt, Z/X lean, G drops it level on the ground, Shift for fine steps, Enter saves, Backspace cancels. Saved on the server at once (survives restarts and updates). While placing, the machine shows solid with an orange outline, an orange box round it (green line = its front) and an arrow above it. /recyclerremove takes away the nearest one, /recyclerreset goes back to recycler.lua.
 - Updater: answer yes when it offers to add "ensure wasteland_recycler" to server.cfg.
 
 ## Preset survivors

@@ -274,7 +274,10 @@ local K = {
 
 stopPlacing = function()
     if not placing then return end
-    if DoesEntityExist(placing.obj) then DeleteEntity(placing.obj) end
+    if DoesEntityExist(placing.obj) then
+        pcall(function() SetEntityDrawOutline(placing.obj, false) end)
+        DeleteEntity(placing.obj)
+    end
     if placing.hidden and DoesEntityExist(placing.hidden) then SetEntityVisible(placing.hidden, true, false); SetEntityCollision(placing.hidden, true, true) end
     placing = nil
 end
@@ -308,9 +311,12 @@ local function startPlacing()
     local obj = CreateObjectNoOffset(hash, x + 0.0, y + 0.0, z + 0.0, false, false, false)
     SetModelAsNoLongerNeeded(hash)
     SetEntityCollision(obj, false, false)
-    SetEntityAlpha(obj, 200, false)
     FreezeEntityPosition(obj, true)
-    placing = { index = index, obj = obj, x = x, y = y, z = z, heading = heading, pitch = pitch, roll = roll }
+    -- Solid (alpha makes some props vanish completely) with an orange outline.
+    SetEntityVisible(obj, true, false)
+    pcall(function() SetEntityDrawOutline(obj, true); SetEntityDrawOutlineColor(255, 150, 40, 255); SetEntityDrawOutlineShader(1) end)
+    local minD, maxD = GetModelDimensions(hash)
+    placing = { index = index, obj = obj, x = x, y = y, z = z, heading = heading, pitch = pitch, roll = roll, min = minD, max = maxD }
     if index > 0 and props[index] then
         placing.hidden = props[index]
         SetEntityVisible(props[index], false, false)
@@ -350,6 +356,22 @@ local function startPlacing()
             end
             SetEntityCoordsNoOffset(p.obj, p.x, p.y, p.z, false, false, false)
             SetEntityRotation(p.obj, p.pitch, p.roll, p.heading, 2, true)
+            -- a box round it and an arrow above, so it is always easy to see
+            local a, b = p.min, p.max
+            local corner = function(cx, cy, cz) return GetOffsetFromEntityInWorldCoords(p.obj, cx, cy, cz) end
+            local c = {
+                corner(a.x, a.y, a.z), corner(b.x, a.y, a.z), corner(b.x, b.y, a.z), corner(a.x, b.y, a.z),
+                corner(a.x, a.y, b.z), corner(b.x, a.y, b.z), corner(b.x, b.y, b.z), corner(a.x, b.y, b.z),
+            }
+            local line = function(i, j) DrawLine(c[i].x, c[i].y, c[i].z, c[j].x, c[j].y, c[j].z, 255, 150, 40, 255) end
+            line(1, 2); line(2, 3); line(3, 4); line(4, 1)
+            line(5, 6); line(6, 7); line(7, 8); line(8, 5)
+            line(1, 5); line(2, 6); line(3, 7); line(4, 8)
+            -- front edge in green, so you can see which way it faces
+            local f1, f2 = corner(a.x, b.y, a.z), corner(b.x, b.y, a.z)
+            DrawLine(f1.x, f1.y, f1.z + 0.02, f2.x, f2.y, f2.z + 0.02, 80, 255, 80, 255)
+            local top = corner(0.0, 0.0, b.z + 0.6)
+            DrawMarker(2, top.x, top.y, top.z, 0.0, 0.0, 0.0, 180.0, 0.0, 0.0, 0.35, 0.35, 0.35, 255, 150, 40, 200, true, true, 2, false, nil, nil, false)
             drawLines({
                 (p.index > 0 and ('~o~Moving recycler %d'):format(p.index) or '~o~Placing a new recycler'),
                 'Arrows: move   PgUp / PgDn: up / down',
