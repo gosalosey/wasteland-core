@@ -7,6 +7,7 @@ local SCREEN = 'recycler'
 local cfg = nil
 local blips, props, targets = {}, {}, {}
 local session = nil -- { machine, running }
+local placing, stopPlacing = nil, nil -- admin placement (below)
 
 local function uiRunning() return GetResourceState('wasteland_ui') == 'started' end
 local function targetRunning() return GetResourceState('wasteland_target') == 'started' end
@@ -159,15 +160,25 @@ local function spawnMachine(i, m)
     while not HasModelLoaded(hash) and GetGameTimer() < deadline do Citizen.Wait(0) end
     if not HasModelLoaded(hash) or props[i] then return end
     local c = m.coords
-    -- Stand it on the ground right here: probe from just above the spot, so a
-    -- roof or tree overhead is never picked.
-    local z = c.z
-    local found, ground = GetGroundZFor_3dCoord(c.x + 0.0, c.y + 0.0, c.z + 1.0, false)
-    if found and math.abs(ground - c.z) < 3.0 then z = ground end
-    local obj = CreateObjectNoOffset(hash, c.x + 0.0, c.y + 0.0, z + 0.0, false, false, false)
+    local obj
+    if c.exact then
+        -- placed in-game by an admin: exactly as they left it
+        obj = CreateObjectNoOffset(hash, c.x + 0.0, c.y + 0.0, c.z + 0.0, false, false, false)
+        SetEntityRotation(obj, (c.pitch or 0.0) + 0.0, (c.roll or 0.0) + 0.0, (c.heading or 0.0) + 0.0, 2, true)
+    else
+        -- Stand it on the ground right here: probe from just above the spot,
+        -- so a roof or tree overhead is never picked.
+        local z = c.z
+        local found, ground = GetGroundZFor_3dCoord(c.x + 0.0, c.y + 0.0, c.z + 1.0, false)
+        if found and math.abs(ground - c.z) < 3.0 then z = ground end
+        obj = CreateObjectNoOffset(hash, c.x + 0.0, c.y + 0.0, z + 0.0, false, false, false)
+        SetEntityHeading(obj, (c.heading or 0.0) + 0.0)
+        PlaceObjectOnGroundProperly(obj)
+        if (c.pitch or 0) ~= 0 or (c.roll or 0) ~= 0 then
+            SetEntityRotation(obj, c.pitch + 0.0, c.roll + 0.0, (c.heading or 0.0) + 0.0, 2, true)
+        end
+    end
     SetModelAsNoLongerNeeded(hash)
-    SetEntityHeading(obj, (c.heading or 0.0) + 0.0)
-    PlaceObjectOnGroundProperly(obj)
     FreezeEntityPosition(obj, true)
     SetEntityInvincible(obj, true)
     props[i] = obj
@@ -196,6 +207,7 @@ end
 RegisterNetEvent('wasteland:recycler:client:config', function(c)
     if type(c) ~= 'table' then return end
     close()
+    stopPlacing()
     clearAll()
     cfg = c
     makeBlips()
@@ -221,8 +233,154 @@ Citizen.CreateThread(function()
     end
 end)
 
+-------------------------------------------------------------------------------
+-- Admin placement (/recyclerplace): move the nearest machine or put down a
+-- new one, with turning, tilting, leaning and height.
+-------------------------------------------------------------------------------
+
+
+local function nearestMachine(maxDist)
+    if not cfg then return nil end
+    local me = GetEntityCoords(PlayerPedId())
+    local best, bestD = nil, maxDist
+    for i, m in ipairs(cfg.machines) do
+        local d = #(me - vector3(m.coords.x, m.coords.y, m.coords.z))
+        if d < bestD then best, bestD = i, d end
+    end
+    return best
+end
+
+local function drawLines(lines)
+    for i, line in ipairs(lines) do
+        SetTextFont(4); SetTextScale(0.0, 0.38); SetTextColour(255, 255, 255, 230)
+        SetTextOutline()
+        BeginTextCommandDisplayText('STRING')
+        AddTextComponentSubstringPlayerName(line)
+        EndTextCommandDisplayText(0.015, 0.30 + (i - 1) * 0.027)
+    end
+end
+
+-- keys
+local K = {
+    fwd = 172, back = 173, left = 174, right = 175,   -- arrow keys: move
+    up = 10, down = 11,                               -- Page Up / Page Down: height
+    turnL = 44, turnR = 38,                           -- Q / E: turn
+    tiltUp = 45, tiltDown = 23,                       -- R / F: tilt forward / back
+    leanL = 20, leanR = 73,                           -- Z / X: lean left / right
+    ground = 47,                                      -- G: drop onto the ground, level
+    slow = 21,                                        -- Shift: fine steps
+    save = 191, cancel = 194,                         -- Enter / Backspace
+}
+
+stopPlacing = function()
+    if not placing then return end
+    if DoesEntityExist(placing.obj) then DeleteEntity(placing.obj) end
+    if placing.hidden and DoesEntityExist(placing.hidden) then SetEntityVisible(placing.hidden, true, false); SetEntityCollision(placing.hidden, true, true) end
+    placing = nil
+end
+
+local function startPlacing()
+    if placing or not cfg then return end
+    local hash = pickModel()
+    if not hash then notice('The recycler model is missing.'); return end
+    RequestModel(hash)
+    local deadline = GetGameTimer() + 3000
+    while not HasModelLoaded(hash) and GetGameTimer() < deadline do Citizen.Wait(0) end
+    if not HasModelLoaded(hash) then return end
+    local index = nearestMachine(25.0) or 0
+    local ped = PlayerPedId()
+    local x, y, z, heading, pitch, roll
+    if index > 0 then
+        local obj = props[index]
+        if obj and DoesEntityExist(obj) then
+            local c, r = GetEntityCoords(obj), GetEntityRotation(obj, 2)
+            x, y, z, pitch, roll, heading = c.x, c.y, c.z, r.x, r.y, r.z
+        else
+            local c = cfg.machines[index].coords
+            x, y, z, heading, pitch, roll = c.x, c.y, c.z, c.heading or 0.0, c.pitch or 0.0, c.roll or 0.0
+        end
+    else
+        local f = GetOffsetFromEntityInWorldCoords(ped, 0.0, 2.5, 0.0)
+        local found, ground = GetGroundZFor_3dCoord(f.x, f.y, f.z + 1.0, false)
+        x, y, z = f.x, f.y, found and ground or (f.z - 1.0)
+        heading, pitch, roll = GetEntityHeading(ped), 0.0, 0.0
+    end
+    local obj = CreateObjectNoOffset(hash, x + 0.0, y + 0.0, z + 0.0, false, false, false)
+    SetModelAsNoLongerNeeded(hash)
+    SetEntityCollision(obj, false, false)
+    SetEntityAlpha(obj, 200, false)
+    FreezeEntityPosition(obj, true)
+    placing = { index = index, obj = obj, x = x, y = y, z = z, heading = heading, pitch = pitch, roll = roll }
+    if index > 0 and props[index] then
+        placing.hidden = props[index]
+        SetEntityVisible(props[index], false, false)
+        SetEntityCollision(props[index], false, false)
+    end
+    Citizen.CreateThread(function()
+        while placing do
+            Citizen.Wait(0)
+            for _, c in pairs(K) do DisableControlAction(0, c, true) end
+            DisableControlAction(0, 24, true); DisableControlAction(0, 25, true); DisableControlAction(0, 140, true)
+            local p = placing
+            local fine = IsDisabledControlPressed(0, K.slow)
+            local move, turn, lift = fine and 0.005 or 0.03, fine and 0.25 or 1.5, fine and 0.003 or 0.02
+            -- move relative to where the camera looks
+            local camH = math.rad(GetGameplayCamRot(2).z)
+            local fx, fy = -math.sin(camH), math.cos(camH)
+            local rx, ry = fy, -fx
+            if IsDisabledControlPressed(0, K.fwd) then p.x, p.y = p.x + fx * move, p.y + fy * move end
+            if IsDisabledControlPressed(0, K.back) then p.x, p.y = p.x - fx * move, p.y - fy * move end
+            if IsDisabledControlPressed(0, K.right) then p.x, p.y = p.x + rx * move, p.y + ry * move end
+            if IsDisabledControlPressed(0, K.left) then p.x, p.y = p.x - rx * move, p.y - ry * move end
+            if IsDisabledControlPressed(0, K.up) then p.z = p.z + lift end
+            if IsDisabledControlPressed(0, K.down) then p.z = p.z - lift end
+            if IsDisabledControlPressed(0, K.turnL) then p.heading = (p.heading + turn) % 360.0 end
+            if IsDisabledControlPressed(0, K.turnR) then p.heading = (p.heading - turn) % 360.0 end
+            if IsDisabledControlPressed(0, K.tiltUp) then p.pitch = math.min(90.0, p.pitch + turn * 0.5) end
+            if IsDisabledControlPressed(0, K.tiltDown) then p.pitch = math.max(-90.0, p.pitch - turn * 0.5) end
+            if IsDisabledControlPressed(0, K.leanL) then p.roll = math.max(-90.0, p.roll - turn * 0.5) end
+            if IsDisabledControlPressed(0, K.leanR) then p.roll = math.min(90.0, p.roll + turn * 0.5) end
+            if IsDisabledControlJustPressed(0, K.ground) then
+                p.pitch, p.roll = 0.0, 0.0
+                SetEntityCoordsNoOffset(p.obj, p.x, p.y, p.z + 1.0, false, false, false)
+                SetEntityRotation(p.obj, 0.0, 0.0, p.heading, 2, true)
+                PlaceObjectOnGroundProperly(p.obj)
+                local c = GetEntityCoords(p.obj)
+                p.z = c.z
+            end
+            SetEntityCoordsNoOffset(p.obj, p.x, p.y, p.z, false, false, false)
+            SetEntityRotation(p.obj, p.pitch, p.roll, p.heading, 2, true)
+            drawLines({
+                (p.index > 0 and ('~o~Moving recycler %d'):format(p.index) or '~o~Placing a new recycler'),
+                'Arrows: move   PgUp / PgDn: up / down',
+                'Q / E: turn   R / F: tilt   Z / X: lean',
+                'G: drop onto the ground (level)   Shift: fine steps',
+                '~g~Enter~w~: save   ~r~Backspace~w~: cancel',
+                ('turn %.0f   tilt %.1f   lean %.1f'):format(p.heading, p.pitch, p.roll),
+            })
+            if IsDisabledControlJustPressed(0, K.save) then
+                TriggerServerEvent('wasteland:recycler:server:place', p.index,
+                    { x = p.x, y = p.y, z = p.z, heading = p.heading, pitch = p.pitch, roll = p.roll })
+                stopPlacing()
+            elseif IsDisabledControlJustPressed(0, K.cancel) then
+                stopPlacing()
+                notice('Placement cancelled.')
+            end
+        end
+    end)
+end
+
+RegisterNetEvent('wasteland:recycler:client:place', function() startPlacing() end)
+
+RegisterNetEvent('wasteland:recycler:client:removeNearest', function()
+    local i = nearestMachine(10.0)
+    if not i then notice('Stand next to the recycler you want to remove.'); return end
+    TriggerServerEvent('wasteland:recycler:server:remove', i)
+end)
+
 AddEventHandler('onResourceStop', function(res)
     if res ~= GetCurrentResourceName() then return end
+    stopPlacing()
     close()
     clearAll()
 end)

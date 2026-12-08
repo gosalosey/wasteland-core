@@ -81,4 +81,26 @@ describe('recycler', function()
         recycle({ { uid = 'a', count = 1 }, { uid = 'b', count = 1 }, { uid = 'c', count = 1 }, { uid = 'd', count = 1 } })
         expect(items().message).toContain('At most 3')
     end)
+
+    it('admins place, move, remove and reset machines; placements are kept and sent to everyone', function()
+        local spot = { x = 20.0, y = 10.0, z = 31.5, heading = 45.0, pitch = 5.0, roll = -3.0 }
+        server:clientEvent(id, 'wasteland:recycler:server:place', 0, spot); server:advance(100)
+        local cfgOf = function() return last(server:clientEventsFor(-1, 'wasteland:recycler:client:config')).args[1] end
+        expect(#cfgOf().machines).toBe(1) -- not an admin: nothing changed
+        server.aces[id .. '|wasteland.admin'] = true
+        server:clientEvent(id, 'wasteland:recycler:server:place', 0, spot); server:advance(100)
+        local m = cfgOf().machines
+        expect(#m).toBe(2)
+        expect(m[2].coords.pitch).toBe(5.0); expect(m[2].coords.roll).toBe(-3.0); expect(m[2].coords.exact).toBe(true)
+        spot.z = 30.2; spot.heading = 400.0
+        server:clientEvent(id, 'wasteland:recycler:server:place', 1, spot); server:advance(100)
+        m = cfgOf().machines
+        expect(m[1].coords.z).toBe(30.2); expect(m[1].coords.heading).toBe(40.0); expect(m[1].label).toBe('Test Camp')
+        expect(server.kvp['wasteland_recycler']['recycler:layout'] ~= nil).toBe(true)
+        server:clientEvent(id, 'wasteland:recycler:server:remove', 2); server:advance(100)
+        expect(#cfgOf().machines).toBe(1)
+        server:command(id, 'recyclerreset'); server:advance(100)
+        expect(cfgOf().machines[1].coords.z).toBe(30.0)
+        server.aces[id .. '|wasteland.admin'] = nil
+    end)
 end)

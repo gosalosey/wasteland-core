@@ -720,4 +720,5 @@ Admins: `/climate` shows zone, air, wind, wetness and body temperature. `/surviv
 | R49.3 | Click cans, Shift-click a stack, change amounts with - / + / All | The hopper and "You get" update at once |
 | R49.4 | Recycle | Your character works at it, sparks fly, the bar fills; then "Recovered" shows and the items are in your inventory |
 | R49.5 | Start a load and walk away | "You walked away. Nothing was recycled."; items kept |
-| R49.6 | Admin: stand somewhere, /recyclerpos | A machine line appears in the txAdmin console |
+| R49.6 | Admin: /recyclerplace next to a machine; move, turn (Q/E), tilt (R/F), lean (Z/X), PgUp/PgDn; Enter | A see-through copy follows the keys; after Enter the machine stands there, also after a server restart |
+| R49.7 | Admin: /recyclerplace far from any machine, Enter; then /recyclerremove beside it | A new machine appears; then it is gone |

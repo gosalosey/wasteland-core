@@ -19,8 +19,35 @@ local function playerCoords(src)
     return { x = c.x, y = c.y, z = c.z }
 end
 
+-- Machines placed in-game by admins (/recyclerplace) are kept in the
+-- resource's KVP and replace the list in recycler.lua.
+local LAYOUT_KVP = 'recycler:layout'
+local layout = nil
+
+local function loadLayout()
+    local ok, raw = pcall(GetResourceKvpString, LAYOUT_KVP)
+    layout = nil
+    if ok and type(raw) == 'string' and raw ~= '' then
+        local ok2, list = pcall(json.decode, raw)
+        if ok2 and type(list) == 'table' then layout = list end
+    end
+end
+
+local function machines() return layout or M.config.machines end
+
+local function clientConfig()
+    local c = {}
+    for k, v in pairs(M.config) do c[k] = v end
+    c.machines = machines()
+    return c
+end
+
+local function broadcast(target) TriggerClientEvent('wasteland:recycler:client:config', target or -1, clientConfig()) end
+
+local function isAdmin(src) return src ~= 0 and IsPlayerAceAllowed(tostring(src), M.config.adminAce) end
+
 local function near(src, index)
-    local m = M.config.machines[index]
+    local m = machines()[index]
     local p = playerCoords(src)
     if not m or not p then return false end
     local c = m.coords
@@ -107,6 +134,9 @@ M = Wasteland.DefineModule({
                 coords = { type = 'table', required = true, fields = {
                     x = { type = 'number', required = true }, y = { type = 'number', required = true },
                     z = { type = 'number', required = true }, heading = { type = 'number', default = 0 },
+                    pitch = { type = 'number', default = 0, min = -90, max = 90 },
+                    roll = { type = 'number', default = 0, min = -90, max = 90 },
+                    exact = { type = 'boolean', default = false, description = 'true: stand at exactly this z (placed in-game)' },
                 } },
             } } },
             recipes = { type = 'map', default = {}, keys = { type = 'string', pattern = '^[%w_]+$', maxLength = 64 },
@@ -124,25 +154,97 @@ M = Wasteland.DefineModule({
                 if not inv():GetItemDefinition(out) then M.log:warn('recipes: %s gives unknown item %s', item, out) end
             end
         end
-        TriggerClientEvent('wasteland:recycler:client:config', -1, M.config)
+        loadLayout()
+        broadcast()
         if not commandRegistered then
-        commandRegistered = true
-        RegisterCommand('recyclerpos', function(src)
-            src = tonumber(src) or 0
-            if src == 0 or not IsPlayerAceAllowed(tostring(src), M.config.adminAce) then return end
-            local ped = GetPlayerPed(src)
-            local c, hdg = GetEntityCoords(ped), GetEntityHeading(ped)
-            M.log:info("recycler spot (paste into recycler.lua machines): { label = 'Recycler', coords = { x = %.2f, y = %.2f, z = %.2f, heading = %.1f } },",
-                c.x, c.y, c.z - 1.0, hdg)
-            TriggerClientEvent('wasteland:recycler:client:notice', src, 'Spot printed to the server console (txAdmin).')
-        end, false)
+            commandRegistered = true
+            -- /recyclerplace: move the nearest machine (or put down a new one)
+            RegisterCommand('recyclerplace', function(src)
+                src = tonumber(src) or 0
+                if not isAdmin(src) then return end
+                TriggerClientEvent('wasteland:recycler:client:place', src)
+            end, false)
+            -- /recyclerremove: take away the nearest machine
+            RegisterCommand('recyclerremove', function(src)
+                src = tonumber(src) or 0
+                if not isAdmin(src) then return end
+                TriggerClientEvent('wasteland:recycler:client:removeNearest', src)
+            end, false)
+            -- /recyclerreset: forget in-game placements, use recycler.lua again
+            RegisterCommand('recyclerreset', function(src)
+                src = tonumber(src) or 0
+                if src ~= 0 and not isAdmin(src) then return end
+                DeleteResourceKvp(LAYOUT_KVP)
+                layout = nil
+                broadcast()
+                M.log:info('recycler placements reset to recycler.lua')
+                if src ~= 0 then TriggerClientEvent('wasteland:recycler:client:notice', src, 'Recyclers are back where recycler.lua puts them.') end
+            end, false)
         end
         return true
     end,
 })
 
 M.netEvent('wasteland:recycler:server:config', { rateLimit = { burst = 3, perSecond = 0.5 } }, function(src)
-    TriggerClientEvent('wasteland:recycler:client:config', src, M.config)
+    broadcast(src)
+end)
+
+local function saveLayout(list)
+    layout = list
+    SetResourceKvp(LAYOUT_KVP, json.encode(list))
+    broadcast()
+end
+
+local function copyMachines()
+    local list = {}
+    for i, m in ipairs(machines()) do
+        local c = {}
+        for k, v in pairs(m.coords) do c[k] = v end
+        list[i] = { label = m.label, coords = c }
+    end
+    return list
+end
+
+-- index 0 = a new machine.
+M.netEvent('wasteland:recycler:server:place', {
+    args = {
+        { type = 'integer', required = true, min = 0, max = 100 },
+        { type = 'table', required = true, fields = {
+            x = { type = 'number', required = true }, y = { type = 'number', required = true }, z = { type = 'number', required = true },
+            heading = { type = 'number', required = true, min = -720, max = 720 },
+            pitch = { type = 'number', required = true, min = -90, max = 90 },
+            roll = { type = 'number', required = true, min = -90, max = 90 },
+        } },
+    },
+    rateLimit = { burst = 3, perSecond = 1 },
+}, function(src, index, c)
+    if not isAdmin(src) then return end
+    local list = copyMachines()
+    local coords = { x = c.x, y = c.y, z = c.z, heading = c.heading % 360, pitch = c.pitch, roll = c.roll, exact = true }
+    if index == 0 or not list[index] then
+        if #list >= 100 then return end
+        list[#list + 1] = { label = 'Recycler', coords = coords }
+        index = #list
+    else
+        list[index].coords = coords
+    end
+    saveLayout(list)
+    M.log:info("player %d placed recycler %d: { label = '%s', coords = { x = %.2f, y = %.2f, z = %.2f, heading = %.1f, pitch = %.1f, roll = %.1f, exact = true } },",
+        src, index, list[index].label, coords.x, coords.y, coords.z, coords.heading, coords.pitch, coords.roll)
+    TriggerClientEvent('wasteland:recycler:client:notice', src, 'Recycler placed and saved.')
+end)
+
+M.netEvent('wasteland:recycler:server:remove', {
+    args = { { type = 'integer', required = true, min = 1, max = 100 } },
+    rateLimit = { burst = 3, perSecond = 1 },
+}, function(src, index)
+    if not isAdmin(src) then return end
+    local list = copyMachines()
+    if not list[index] then return end
+    table.remove(list, index)
+    saveLayout(list)
+    M.log:info('player %d removed recycler %d', src, index)
+    TriggerClientEvent('wasteland:recycler:client:notice', src, 'Recycler removed.')
 end)
 
 M.netEvent('wasteland:recycler:server:open', {
@@ -203,7 +305,7 @@ local function finish(src, index, load)
         if p then inv():CreateLootDrop(p, spill, { label = 'Recycled scrap', lifetimeMinutes = 30 }) end
         message = message .. ' Your bags are full: the rest is on the ground beside you.'
     end
-    M.log:info('player %d recycled %d item(s) at %s', src, taken, M.config.machines[index].label)
+    M.log:info('player %d recycled %d item(s) at %s', src, taken, machines()[index].label)
     sendItems(src, index, { message = message, ok = true, got = got })
 end
 
@@ -242,4 +344,4 @@ end)
 AddEventHandler('playerDropped', function() busy[source] = nil end)
 
 --- GetRecyclers() -> list of { label, coords }
-exports('GetRecyclers', function() return M and M.config.machines or {} end)
+exports('GetRecyclers', function() return M and machines() or {} end)

@@ -1,9 +1,16 @@
 -- Recyclers: machines at the safe camps that break items down into scrap
 -- and parts. Hold Left Alt on one and choose "Use recycler".
 --
---   machines   where they stand (x, y, z as /coords shows them, heading).
---              Admins: stand where you want one and type /recyclerpos; the
---              line to paste here is printed to the server console.
+--   machines   where they stand (x, y, z as /coords shows them, heading;
+--              optional pitch and roll tilt it).
+--              Easier: place them in-game as an admin. /recyclerplace picks
+--              up the nearest machine (or puts down a new one if none is
+--              within 25 m): arrows move, PgUp/PgDn height, Q/E turn, R/F
+--              tilt, Z/X lean, G drops it level on the ground, Shift for fine
+--              steps, Enter saves, Backspace cancels. /recyclerremove takes
+--              away the nearest one. In-game placements are saved on the
+--              server and used instead of this list; /recyclerreset goes
+--              back to this list.
 --   recipes    item = { output = amount per item }. Fractions add up over a
 --              load (10 cans at 0.5 = 5 scrap). Worn tools and weapons give
 --              back less, down to minQuality (0.5 = half).
