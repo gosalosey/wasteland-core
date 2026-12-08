@@ -710,3 +710,14 @@ Admins: `/climate` shows zone, air, wind, wetness and body temperature. `/surviv
 | R48.4 | As an admin, create a character or `/appearance <id>` | Full editor with all tabs |
 | R48.5 | Admin: `/appearancepreset <id>` | A preset line appears in the txAdmin console |
 | R48.6 | Log in an old character | Its look is unchanged |
+
+## R49 Recyclers
+
+| # | Steps | Expected |
+|---|---|---|
+| R49.1 | Go to each camp (Airfield, Yellow Jack, Mirror Park) | A blue machine stands on the ground beside the traders, not inside or on top of anything; a Recycler icon on the map |
+| R49.2 | Left Alt on it, "Use recycler" | The recycler screen lists only items that can be recycled |
+| R49.3 | Click cans, Shift-click a stack, change amounts with - / + / All | The hopper and "You get" update at once |
+| R49.4 | Recycle | Your character works at it, sparks fly, the bar fills; then "Recovered" shows and the items are in your inventory |
+| R49.5 | Start a load and walk away | "You walked away. Nothing was recycled."; items kept |
+| R49.6 | Admin: stand somewhere, /recyclerpos | A machine line appears in the txAdmin console |

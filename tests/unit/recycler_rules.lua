@@ -1,0 +1,27 @@
+-- Recycler maths (wasteland_recycler/shared/rules.lua).
+
+local env = setmetatable({}, { __index = _G })
+assert(loadfile(RESOURCES .. '/wasteland_recycler/shared/rules.lua', 't', env))()
+local R = env.RecyclerRules
+
+describe('recycler rules', function()
+    it('quality: durability share, never below the minimum; no durability = full', function()
+        expect(R.quality(nil, 100, 0.5)).toBe(1)
+        expect(R.quality(80, 100, 0.5)).toBe(0.8)
+        expect(R.quality(10, 100, 0.5)).toBe(0.5)
+        expect(R.quality(500, 100, 0.5)).toBe(1)
+    end)
+    it('fractions add up over a load and round to the nearest', function()
+        expect(R.amount(0.5, 10, 1)).toBe(5)
+        expect(R.amount(0.5, 1, 1)).toBe(1)
+        expect(R.amount(0.25, 1, 1)).toBe(0)
+        expect(R.amount(4, 1, 0.5)).toBe(2)
+    end)
+    it('adds yields of several items together and runs for a clamped time', function()
+        local t = R.addYield({}, { scrap_metal = 3, gun_parts = 2 }, 2, 1)
+        R.addYield(t, { scrap_metal = 0.5 }, 4, 1)
+        expect(t.scrap_metal).toBe(8); expect(t.gun_parts).toBe(4)
+        expect(R.seconds(1, 0.6, 2, 12)).toBe(2)
+        expect(R.seconds(100, 0.6, 2, 12)).toBe(12)
+    end)
+end)

@@ -50,6 +50,9 @@ return {
         -- Tailors: restyle worn clothes for cash.
         tailor     = true,
 
+        -- Recyclers at the safe camps: break items into scrap and parts.
+        recycler   = true,
+
         -- Supply drops (also the SDK example module, docs/SDK_GUIDE.md).
         supplydrops = true,
 

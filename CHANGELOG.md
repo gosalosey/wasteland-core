@@ -1,5 +1,14 @@
 # Changelog
 
+## Recyclers at the safe camps
+
+- New resource wasteland_recycler (config recycler.lua): a recycling machine stands beside the traders at each camp (Airfield, Yellow Jack, Mirror Park). Hold Left Alt on it, "Use recycler".
+- The screen lists everything you carry that can be recycled (search box). Click an item to load one into the hopper, Shift-click or right-click to load the whole stack; it shows what you get back before you press Recycle.
+- Cans give scrap metal, clothes and bags give rags, tools and melee weapons give scrap (and planks), guns give scrap and gun parts, car parts give scrap and nails. Every amount is about half of the crafting cost or less, so there is no scrap loop. Worn tools and weapons give back less (down to half).
+- A load takes 0.6 s an item (2-12 s); walk away and nothing happens. If your bags are full the rest is dropped on the ground beside you. Worn clothes and bags that still hold items are never taken.
+- Admins: /recyclerpos prints your spot as a line for recycler.lua (to move a machine).
+- Updater: answer yes when it offers to add "ensure wasteland_recycler" to server.cfg.
+
 ## Preset survivors
 
 - New characters pick one of 5 male or 5 female preset survivors (face, heritage, eyes, eyebrows, beard and hair are fixed) and only choose clothes (appearance.lua `presets`, on by default).
