@@ -35,10 +35,23 @@ end
 
 local function machines() return layout or M.config.machines end
 
+-- Look of the machines: 'shredder' (the custom model) or 'config' (models
+-- in recycler.lua). Switched in-game with /recyclerstyle, kept in the KVP.
+local STYLE_KVP = 'recycler:style'
+local SHREDDER = 'wl_recycler_shredder'
+local function style()
+    local ok, v = pcall(GetResourceKvpString, STYLE_KVP)
+    return ok and v == 'shredder' and 'shredder' or 'config'
+end
+
 local function clientConfig()
     local c = {}
     for k, v in pairs(M.config) do c[k] = v end
     c.machines = machines()
+    if style() == 'shredder' then
+        c.models = { SHREDDER }
+        for _, m in ipairs(M.config.models) do if m ~= SHREDDER then c.models[#c.models + 1] = m end end
+    end
     return c
 end
 
@@ -169,6 +182,22 @@ M = Wasteland.DefineModule({
                 src = tonumber(src) or 0
                 if not isAdmin(src) then return end
                 TriggerClientEvent('wasteland:recycler:client:removeNearest', src)
+            end, false)
+            -- /recyclerstyle shredder|machine: the look of every recycler
+            RegisterCommand('recyclerstyle', function(src, args)
+                src = tonumber(src) or 0
+                if src ~= 0 and not isAdmin(src) then return end
+                local want = tostring(args[1] or ''):lower()
+                if want == 'shredder' then SetResourceKvp(STYLE_KVP, 'shredder')
+                elseif want == 'machine' or want == 'config' then DeleteResourceKvp(STYLE_KVP)
+                else
+                    local msg = 'usage: /recyclerstyle shredder | machine   (now: ' .. (style() == 'shredder' and 'shredder' or 'machine') .. ')'
+                    if src == 0 then print(msg) else TriggerClientEvent('wasteland:recycler:client:notice', src, msg) end
+                    return
+                end
+                broadcast()
+                M.log:info('recycler look: %s', style() == 'shredder' and 'shredder' or 'machine (recycler.lua models)')
+                if src ~= 0 then TriggerClientEvent('wasteland:recycler:client:notice', src, 'Recyclers now look like: ' .. (style() == 'shredder' and 'the shredder' or 'the old machine')) end
             end, false)
             -- /recyclerreset: forget in-game placements, use recycler.lua again
             RegisterCommand('recyclerreset', function(src)

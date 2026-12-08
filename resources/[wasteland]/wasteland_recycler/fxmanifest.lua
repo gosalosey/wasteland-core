@@ -28,4 +28,8 @@ client_scripts {
 
 files {
     'html/recycler.js',
+    'stream/wl_recycler.ytyp',
 }
+
+-- The shredder model (tools/buildprops/shredder, Blender; textures ambientCG CC0).
+data_file 'DLC_ITYP_REQUEST' 'stream/wl_recycler.ytyp'

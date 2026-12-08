@@ -103,4 +103,13 @@ describe('recycler', function()
         expect(cfgOf().machines[1].coords.z).toBe(30.0)
         server.aces[id .. '|wasteland.admin'] = nil
     end)
+
+    it('/recyclerstyle switches every machine to the shredder model and back (kept in the KVP)', function()
+        local cfgOf = function() return last(server:clientEventsFor(-1, 'wasteland:recycler:client:config')).args[1] end
+        server:command(0, 'recyclerstyle shredder'); server:advance(100)
+        expect(cfgOf().models[1]).toBe('wl_recycler_shredder')
+        expect(cfgOf().models[2]).toBe('prop_ind_mech_03a')
+        server:command(0, 'recyclerstyle machine'); server:advance(100)
+        expect(cfgOf().models[1]).toBe('prop_ind_mech_03a')
+    end)
 end)

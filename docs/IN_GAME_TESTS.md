@@ -722,3 +722,13 @@ Admins: `/climate` shows zone, air, wind, wetness and body temperature. `/surviv
 | R49.5 | Start a load and walk away | "You walked away. Nothing was recycled."; items kept |
 | R49.6 | Admin: /recyclerplace next to a machine; move, turn (Q/E), tilt (R/F), lean (Z/X), PgUp/PgDn; Enter | A see-through copy follows the keys; after Enter the machine stands there, also after a server restart |
 | R49.7 | Admin: /recyclerplace far from any machine, Enter; then /recyclerremove beside it | A new machine appears; then it is gone |
+
+## R50 Recycler shredder model
+
+| # | Steps | Expected |
+|---|---|---|
+| R50.1 | Admin: /recyclerstyle shredder, go to a camp | The recycler is a yellow shredder with a striped hopper; the cutters can be seen from above |
+| R50.2 | Walk into it, shoot it | You cannot walk through it; it is not broken by bullets |
+| R50.3 | Left Alt on it | "Use recycler" works as before |
+| R50.4 | /recyclerplace on it | The placement copy is the shredder; turning and tilting work |
+| R50.5 | /recyclerstyle machine | Back to the blue machine |

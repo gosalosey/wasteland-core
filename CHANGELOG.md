@@ -1,5 +1,11 @@
 # Changelog
 
+## Recycler: shredder model (opt-in)
+
+- New custom model wl_recycler_shredder (Blender, tools/buildprops/shredder): a yellow twin-shaft scrap shredder with a hazard-striped hopper, two rows of hooked cutter discs, motor, gearbox and a control post. Static. Box collision round the body.
+- Admins switch every recycler to it with /recyclerstyle shredder (saved on the server), and back with /recyclerstyle machine. The old machine stays the default until it has been tried in game.
+- The shredder is bigger (about 2.5 m long): move machines with /recyclerplace if one clips into something.
+
 ## Recyclers at the safe camps
 
 - New resource wasteland_recycler (config recycler.lua): a recycling machine stands beside the traders at each camp (Airfield, Yellow Jack, Mirror Park). Hold Left Alt on it, "Use recycler".

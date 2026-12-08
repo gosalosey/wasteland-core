@@ -17,6 +17,9 @@
 --              Kept at about half (or less) of what an item costs to craft,
 --              so crafting and recycling can never make scrap from nothing.
 --   models     the machine's prop; the first the game has is used.
+--              Admins: /recyclerstyle shredder switches every machine to the
+--              custom twin-shaft shredder model (wl_recycler_shredder);
+--              /recyclerstyle machine goes back to this list.
 return {
     reach = 3.5,
     models = { 'prop_ind_mech_03a', 'prop_ind_mech_02b' },
